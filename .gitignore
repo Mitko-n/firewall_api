@@ -1,0 +1,167 @@
+# Sophos Firewall API - .gitignore
+# Author: Dimitar Nikolov
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+.hypothesis/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# poetry
+poetry.lock
+
+# PyCharm
+.idea/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Sophos Firewall API Specific
+# Credential files (IMPORTANT: Never commit credentials)
+Credentials/config.ini
+credentials/config.ini
+config.ini
+*.ini
+*.conf
+
+# Allow template files but not actual config files
+!config.ini.template
+!**/config.ini.template
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Windows
+*.lnk
+
+# Linux
+*~
+
+# Network folders
+.fuse_hidden*
+
+# IDE files
+*.swp
+*.swo
+
+# API response files and exports (temporary/debug files only)
+api_responses/
+exports/
+response_*.json
+response_*.xml
+debug_*.json
+debug_*.xml
+
+# Firewall configuration backups and exports
+firewall_backups/
+config_backups/
+exported_configs/
+*.cfg.bak
+
+# Documentation builds
+docs/_build/
+docs/build/
+site/
+
+# Development and debugging
+debug/
+debug_*.py
+sandbox/
+playground/
+
+# Jupyter notebook outputs (when saving outputs is disabled)
+*.nbconvert.py
+
+# Python packaging
+*.whl
+MANIFEST.in
+.mypy_cache/*
+
+# Ignore most hidden files and directories (dot-prefixed)
+.*
+
+# Keep repository metadata and important config files/directories
+!.gitignore
+!.gitattributes
+!.github/
+!.github/**
+!.git/
