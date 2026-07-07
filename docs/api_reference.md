@@ -1,7 +1,7 @@
 # API Reference - firewall Library
 
-**Version**: 0.9  
-**Author**: Dimitar Nikolov
+**Version**: 0.3.1  
+**Author**: Dimitar Nikolov (mitko.nikolov@integrity360.com)
 
 ## Table of Contents
 
@@ -846,5 +846,5 @@ Entity dictionaries vary by type but generally follow these patterns:
 
 ---
 
-**API Reference Version**: 0.9
+**API Reference Version**: 0.3.1
 **Last Updated**: February 2, 2026

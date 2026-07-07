@@ -1,9 +1,9 @@
 # firewall_api - Complete Documentation
 
-**Version:** 0.9  
-**Author:** Dimitar Nikolov  
+**Version:** 0.3.1  
+**Author:** Dimitar Nikolov (mitko.nikolov@integrity360.com)  
 **License:** MIT  
-**Python Requirements:** 3.8+
+**Python Requirements:** 3.11+
 
 ## Table of Contents
 
@@ -81,7 +81,7 @@ response.data     # List[Any]
 
 ### Requirements
 
-- Python 3.8 or higher
+- Python 3.11 or higher
 - Internet connection for API calls
 - Access to firewall XML API (port 4444 by default)
 
@@ -835,4 +835,4 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 ---
 
 **Last Updated**: February 2, 2026
-**Documentation Version**: 0.9
+**Documentation Version**: 0.3.1

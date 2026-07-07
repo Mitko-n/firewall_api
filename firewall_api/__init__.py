@@ -5,7 +5,7 @@ A comprehensive Python library that provides CRUD operations for Sophos Firewall
 management through their XML API interface. Supports 200+ entity types and
 offers both single and multi-firewall management capabilities.
 
-Author: Dimitar Nikolov
+Author: Dimitar Nikolov (mitko.nikolov@integrity360.com)
 
 DEVELOPMENT STATUS: This library is under active development and provided "as-is".
 Use at your own risk and thoroughly test in development environments before
@@ -20,8 +20,8 @@ Features:
 - Filter operations (EQ, NOT, LIKE)
 - 200+ supported entity types
 
-Version: 0.9
-Python: 3.8+
+Version: 0.3.1
+Python: 3.11+
 License: MIT
 """
 
@@ -47,7 +47,7 @@ from .logging import configure_logging, enable_debug_logging, get_logger
 from .manager import SophosFirewallManager
 
 # Fallback constant version (used when metadata lookup isn't available)
-_FALLBACK_VERSION = "0.9"
+_FALLBACK_VERSION = "0.3.1"
 
 
 def _pkg_version(name: str) -> str:

@@ -1,7 +1,7 @@
 # Examples and Use Cases - firewall Library
 
-**Version**: 0.9  
-**Author**: Dimitar Nikolov
+**Version**: 0.3.1  
+**Author**: Dimitar Nikolov (mitko.nikolov@integrity360.com)
 
 ## Table of Contents
 
@@ -1376,7 +1376,7 @@ if __name__ == "__main__":
 
 ---
 
-**Examples Documentation Version**: 0.9
+**Examples Documentation Version**: 0.3.1
 **Last Updated**: February 2, 2026
 
 

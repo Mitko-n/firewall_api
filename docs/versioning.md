@@ -20,7 +20,7 @@ This project recommends using [bumpver](https://github.com/mbarkhau/bumpver) for
 
 ```toml
 [bumpver]
-current_version = "0.9"
+current_version = "0.3.1"
 version_pattern = "MAJOR.MINOR.PATCH"
 commit_message = "Bump version: {old_version} → {new_version}"
 tag_message = "Release {new_version}"

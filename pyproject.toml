@@ -3,16 +3,16 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "firewall_api"
-version = "0.9"
-description = "Python library for firewall XML API management"
+name = "sophos-firewall-crud-api"
+version = "0.3.1"
+description = "Comprehensive Python SDK for Sophos Firewall CRUD operations via XML API"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [
-    {name = "Dimitar Nikolov", email = "dimitar.nikolov@example.com"}
+    {name = "Dimitar Nikolov", email = "mitko.nikolov@integrity360.com"}
 ]
 maintainers = [
-    {name = "Dimitar Nikolov", email = "dimitar.nikolov@example.com"}
+    {name = "Dimitar Nikolov", email = "mitko.nikolov@integrity360.com"}
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -23,15 +23,12 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Operating System :: OS Independent",
 ]
-requires-python = ">=3.8"
+requires-python = ">=3.11"
 dependencies = [
     "requests>=2.25.0",
     "xmltodict>=0.12.0",
@@ -74,7 +71,7 @@ exclude = ["tests*", "docs*", "examples*"]
 
 [tool.black]
 line-length = 150
-target-version = ['py39']
+target-version = ['py311']
 include = '\.pyi?$'
 extend-exclude = '''
 /(
@@ -96,7 +93,7 @@ line_length = 150
 known_first_party = ["firewall_api", "utils"]
 
 [tool.mypy]
-python_version = "3.9"
+python_version = "3.11"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true
@@ -115,7 +112,7 @@ module = ["xmltodict", "xml.*"]
 ignore_missing_imports = true
 
 [tool.ruff]
-target-version = "py39"
+target-version = "py311"
 line-length = 150
 
 [tool.ruff.lint]

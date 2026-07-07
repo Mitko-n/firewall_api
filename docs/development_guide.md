@@ -1,7 +1,7 @@
 # Development Guide - firewall Library
 
-**Version**: 0.9  
-**Author**: Dimitar Nikolov
+**Version**: 0.3.1  
+**Author**: Dimitar Nikolov (mitko.nikolov@integrity360.com)
 
 ## Table of Contents
 
@@ -18,7 +18,7 @@
 
 ### Prerequisites
 
-- Python 3.8 or higher
+- Python 3.11 or higher
 - Git for version control
 - Access to a firewall for testing (recommended)
 
@@ -609,7 +609,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 - Security improvements
 
-## [0.9] - 2026-02-07
+## [0.3.1] - 2026-02-07
 
 ### Added
 - Renamed `ApiResult` to `FirewallApiResponse` for clarity
@@ -619,14 +619,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Updated all API references to use `FirewallApiResponse`
 - Improved version consistency across all files
+- Updated Python requirement to 3.11+
+- Updated author email to mitko.nikolov@integrity360.com
 
-## [0.9] - 2026-02-06
+## [0.3.0] - 2026-02-06
 
 ### Fixed
 - Import organization and module-level imports
 - Documentation updates
 
-## [0.9] - 2026-02-05
+## [0.2.0] - 2026-02-05
 
 ### Added
 - Version bump to 0.9
@@ -962,7 +964,7 @@ def _setup_secure_session(self):
     
     # Add security headers
     self.session.headers.update({
-        'User-Agent': 'SophosFirewallAPI/0.9',
+        'User-Agent': 'SophosFirewallAPI/0.3.1',
         'Accept': 'application/xml',
         'Content-Type': 'application/x-www-form-urlencoded'
     })
@@ -1033,5 +1035,5 @@ def secure_error_handling(self, operation, *args, **kwargs):
 
 ---
 
-**Development Guide Version**: 0.9
+**Development Guide Version**: 0.3.1
 **Last Updated**: February 2, 2026

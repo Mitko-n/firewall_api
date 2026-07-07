@@ -1,11 +1,12 @@
 
-# 🚀 firewall_api
+# 🚀 Sophos Firewall CRUD API
+![Version](https://img.shields.io/badge/version-0.3.1-blue)
 ![Development Status](https://img.shields.io/badge/status-under%20development-orange)
-![Python Version](https://img.shields.io/badge/python-3.8+-blue)
+![Python Version](https://img.shields.io/badge/python-3.11+-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 ## 📋 Overview
-This project provides a Python SDK and tools for managing firewalls via their XML API. It includes:
+This project provides a comprehensive Python SDK for complete CRUD (Create, Read, Update, Delete) operations on Sophos Firewall systems via their XML API. It includes:
 - Core modules for API interaction (`firewall_api/`)
 - Jupyter notebooks for examples and advanced scenarios (`examples/notebooks/`)
 - Documentation and reference materials (`docs/`)

@@ -1,6 +1,6 @@
-site_name: firewall_api
-site_description: Python library for firewall XML API management
-site_author: Dimitar Nikolov
+site_name: Sophos Firewall CRUD API
+site_description: Comprehensive Python SDK for Sophos Firewall CRUD operations
+site_author: Dimitar Nikolov (mitko.nikolov@integrity360.com)
 site_url: https://firewall_api.readthedocs.io
 
 repo_name: your-username/firewall_api

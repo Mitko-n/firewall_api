@@ -4,12 +4,12 @@ Firewall Manager Module for Sophos Firewall API
 Provides centralized management for multiple Sophos Firewall connections
 and batch operations across multiple firewall instances.
 
-Author: Dimitar Nikolov
+Author: Dimitar Nikolov (mitko.nikolov@integrity360.com)
 
 DEVELOPMENT STATUS: This library is under active development and provided "as-is".
 Use at your own risk and thoroughly test in development environments.
 
-Version: 0.9
+Version: 0.3.1
 """
 
 import contextlib
