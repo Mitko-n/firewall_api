@@ -274,9 +274,7 @@ def main() -> int:
                     rule_config["source"],
                     rule_config["destination"],
                     rule_config["service"],
-                ):
-                    created_rules.append(rule_config["name"])
-                elif rule_config["type"] == "deny" and create_deny_rule(
+                ) or rule_config["type"] == "deny" and create_deny_rule(
                     fw,
                     rule_config["name"],
                     rule_config["source"],

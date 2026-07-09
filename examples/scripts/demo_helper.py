@@ -1,8 +1,9 @@
 """Small demo script for `CRUDHelper` usage."""
 import os
-from firewall_api import SophosFirewall
+
 from firewall_api.helpers import CRUDHelper
-from firewall_api import LIKE
+
+from firewall_api import LIKE, SophosFirewall
 
 
 def main():

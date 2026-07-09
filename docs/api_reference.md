@@ -340,7 +340,7 @@ finally:
 
 ##### Context Manager Support
 
-The Firewall class supports context manager protocol for automatic resource cleanup.
+The SophosFirewall class supports context manager protocol for automatic resource cleanup.
 
 ```python
 def __enter__(self) -> 'SophosFirewall'

@@ -243,7 +243,7 @@ def read(
 
 def update(self, entity_type: str, entity_data: Dict[str, Any]) -> FirewallApiResponse:
     """Merge-update existing entity: overwrites present keys, adds new keys, preserves untouched keys.
-    Requires entity to exist (raises NotFoundError if absent)."""
+    Requires entity to exist (raises KeyError if absent)."""
 
 def replace(self, entity_type: str, entity_data: Dict[str, Any]) -> FirewallApiResponse:
     """Full replacement: sends only your data, drops everything else.
@@ -274,8 +274,8 @@ def delete_settings(self, entity_type: str, new_entity_data: Dict[str, Any]) -> 
 ##### Connection Management
 
 ```python
-def close(self) -> None:
-    """Close the firewall connection."""
+def close(self) -> Dict[str, Any]:
+    """Close the firewall connection and return the close result."""
 
 def __enter__(self) -> "SophosFirewall":
     """Context manager entry."""
@@ -408,18 +408,15 @@ The library supports 200+ entity types including:
 
 The library includes comprehensive error handling. By default, API errors (e.g., 400/404/500) do **not** raise exceptions; instead, methods return an `FirewallApiResponse` object. You can opt-in to exception-based error handling by setting `raise_on_error=True` when constructing the client.
 
-#### Exception Hierarchy
+#### Current Error Behavior
 
 ```text
-SophosFirewallError               # Base exception
-├── AuthenticationError           # Authentication failures
-├── APIError                      # Generic API failures
-│   ├── NotFoundError             # Requested entity/resource missing
-│   └── ParseError                # Response parsing failures
-├── ValidationError               # Input validation failures
-├── FirewallConnectionError       # Connection or transport failures
-└── ConfigurationError            # Invalid configuration
+ValueError    # Invalid configuration or validation failures
+KeyError      # Missing entity or missing manager entry
+RuntimeError  # Authentication, API, transport, or connection failures
 ```
+
+When `raise_on_error=False`, the client returns a `FirewallApiResponse` instead of raising for API-level failures.
 
 #### Common Error Scenarios
 

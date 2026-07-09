@@ -25,6 +25,42 @@ class FirewallApiResponse:
     status: int
     message: str
     data: List[Any]
+    transaction_id: Optional[str] = None
+    invalid_params: Optional[List[str]] = None
+
+    def __str__(self) -> str:
+        """Print response status, message, transaction_id, invalid_params, and data."""
+        lines = []
+
+        # status
+        status_indicator = "✓" if self.status in (200, 216) else "✗"
+        lines.append(f"status: {self.status} {status_indicator}")
+
+        # message
+        lines.append(f"message: {self.message}")
+
+        # transaction_id if present
+        if self.transaction_id:
+            lines.append(f"transaction_id: {self.transaction_id}")
+
+        # invalid_params if present
+        if self.invalid_params:
+            lines.append(f"invalid_params: {', '.join(self.invalid_params)}")
+
+        # data count
+        if self.data:
+            lines.append(f"data: {len(self.data)}")
+
+            # Print each entity (dict on separate row)
+            if isinstance(self.data[0], dict):
+                for idx, entity in enumerate(self.data):
+                    lines.append(f"  [{idx}] {entity}")
+            else:
+                lines.append(f"  {self.data}")
+        else:
+            lines.append("data: 0")
+
+        return "\n".join(lines)
 
 
 # Configure warnings
@@ -230,6 +266,24 @@ class SophosFirewall:
         if entity in response:
             entity_data = response[entity]
             entity_data = [entity_data] if isinstance(entity_data, dict) else entity_data
+
+            # Extract transaction_id before removing it from data
+            transaction_id = None
+            if entity_data and isinstance(entity_data[0], dict):
+                transaction_id = entity_data[0].get("@transactionid") or entity_data[0].get("transactionid")
+
+            # Extract invalid_params if present in error response
+            invalid_params = None
+            if entity_data and isinstance(entity_data[0], dict) and "InvalidParams" in entity_data[0]:
+                invalid_params_data = entity_data[0]["InvalidParams"]
+                if isinstance(invalid_params_data, dict):
+                    params = invalid_params_data.get("Params")
+                    if isinstance(params, str):
+                        invalid_params = [params]
+                    elif isinstance(params, list):
+                        invalid_params = params
+
+            # Remove transaction IDs from data
             entity_data = [
                 {k: v for k, v in item.items() if k not in ("@transactionid", "transactionid")} for item in entity_data
             ]
@@ -240,8 +294,20 @@ class SophosFirewall:
                 and isinstance(entity_data[0], dict)
                 and entity_data[0].get("Status", "") == "No. of records Zero."
             ):
-                return FirewallApiResponse(status=404, message="No records found.", data=entity_data)
-            return FirewallApiResponse(status=216, message="Operation completed successfully.", data=entity_data)
+                return FirewallApiResponse(
+                    status=404,
+                    message="No records found.",
+                    data=entity_data,
+                    transaction_id=transaction_id,
+                    invalid_params=invalid_params
+                )
+            return FirewallApiResponse(
+                status=216,
+                message="Operation completed successfully.",
+                data=entity_data,
+                transaction_id=transaction_id,
+                invalid_params=invalid_params
+            )
 
         return FirewallApiResponse(status=404, message="Resource not found.", data=[])
 
@@ -366,8 +432,9 @@ class SophosFirewall:
     def _surface_nested_status(self, response: Any) -> Any:
         """
         Surface nested status code/message to top-level FirewallApiResponse or dict.
+        Also surfaces invalid_params if present and status is error.
         :param response: FirewallApiResponse or API response dict.
-        :return: response with surfaced status/message if present.
+        :return: response with surfaced status/message/invalid_params if present.
         """
         # FirewallApiResponse path
         if hasattr(response, "data") and isinstance(response.data, list) and len(response.data) > 0:
@@ -382,11 +449,23 @@ class SophosFirewall:
                     message = str(status_field)
 
                 if str(code).isdigit():
+                    code_int = int(code)
                     try:
-                        response.status = int(code)
+                        response.status = code_int
                     except (ValueError, AttributeError):
                         pass
                     response.message = message
+
+                    # Surface invalid_params if this is an error and not already set
+                    if code_int >= 400 and not response.invalid_params:
+                        if "InvalidParams" in first:
+                            invalid_params_data = first["InvalidParams"]
+                            if isinstance(invalid_params_data, dict):
+                                params = invalid_params_data.get("Params")
+                                if isinstance(params, str):
+                                    response.invalid_params = [params]
+                                elif isinstance(params, list):
+                                    response.invalid_params = params
             return response
 
         data = response.get("data") if isinstance(response, dict) else None

@@ -237,8 +237,9 @@ print(response.data)        # List of created/returned items
 
 ```python
 # Input validation errors (raised when raise_on_error=True)
-raise ValidationError("Description of validation error")
-raise AuthenticationError("Invalid credentials")
+raise ValueError("Description of validation error")
+raise RuntimeError("Invalid credentials")
+raise KeyError("Requested entity not found")
 
 # API communication errors  
 return FirewallApiResponse(status=500, message=str(exception), data=[])
