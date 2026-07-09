@@ -1,0 +1,329 @@
+<Request>
+    <Login>
+        <Username>{{username}}</Username>
+        <Password>{{password}}</Password>
+    </Login>
+    <Get>
+        <FirewallRule >
+        </FirewallRule >
+    </Get>
+</Request>
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<Response APIVersion="2200.1" IPS_CAT_VER="1" IS_WIFI6="0">
+    <Login>
+        <status>Authentication Successful</status>
+    </Login>
+    <FirewallRule transactionid="">
+        <Name>SSOTesst</Name>
+        <Description/>
+        <IPFamily>IPv4</IPFamily>
+        <Status>Disable</Status>
+        <Position>Top</Position>
+        <PolicyType>Network</PolicyType>
+        <NetworkPolicy>
+            <Action>Accept</Action>
+            <LogTraffic>Enable</LogTraffic>
+            <SkipLocalDestined>Disable</SkipLocalDestined>
+            <SourceZones>
+                <Zone>LAN</Zone>
+            </SourceZones>
+            <DestinationZones>
+                <Zone>WAN</Zone>
+            </DestinationZones>
+            <Schedule>All The Time</Schedule>
+            <DSCPMarking>-1</DSCPMarking>
+            <WebFilter>None</WebFilter>
+            <WebCategoryBaseQoSPolicy> </WebCategoryBaseQoSPolicy>
+            <BlockQuickQuic>Disable</BlockQuickQuic>
+            <ScanVirus>Disable</ScanVirus>
+            <ZeroDayProtection>Disable</ZeroDayProtection>
+            <ProxyMode>Disable</ProxyMode>
+            <DecryptHTTPS>Disable</DecryptHTTPS>
+            <ApplicationControl>None</ApplicationControl>
+            <ApplicationBaseQoSPolicy> </ApplicationBaseQoSPolicy>
+            <IntrusionPrevention>None</IntrusionPrevention>
+            <NDRActiveThreatIntelligence>Disable</NDRActiveThreatIntelligence>
+            <TrafficShappingPolicy>None</TrafficShappingPolicy>
+            <ScanSMTP>Disable</ScanSMTP>
+            <ScanSMTPS>Disable</ScanSMTPS>
+            <ScanIMAP>Disable</ScanIMAP>
+            <ScanIMAPS>Disable</ScanIMAPS>
+            <ScanPOP3>Disable</ScanPOP3>
+            <ScanPOP3S>Disable</ScanPOP3S>
+            <ScanFTP>Disable</ScanFTP>
+            <SourceSecurityHeartbeat>Disable</SourceSecurityHeartbeat>
+            <MinimumSourceHBPermitted>No Restriction</MinimumSourceHBPermitted>
+            <DestSecurityHeartbeat>Disable</DestSecurityHeartbeat>
+            <MinimumDestinationHBPermitted>No Restriction</MinimumDestinationHBPermitted>
+        </NetworkPolicy>
+    </FirewallRule>
+    <FirewallRule transactionid="">
+        <Name>DNAT to wrk.sfos.local</Name>
+        <Description>DNAT to wrk.sfos.local</Description>
+        <IPFamily>IPv4</IPFamily>
+        <Status>Enable</Status>
+        <Position>After</Position>
+        <PolicyType>Network</PolicyType>
+        <After>
+            <Name>SSOTesst</Name>
+        </After>
+        <NetworkPolicy>
+            <Action>Accept</Action>
+            <LogTraffic>Enable</LogTraffic>
+            <SkipLocalDestined>Disable</SkipLocalDestined>
+            <SourceZones>
+                <Zone>WAN</Zone>
+            </SourceZones>
+            <DestinationZones>
+                <Zone>LAN</Zone>
+            </DestinationZones>
+            <Schedule>All The Time</Schedule>
+            <SourceNetworks>
+                <Network>192.168.122.0/24</Network>
+            </SourceNetworks>
+            <Services>
+                <Service>RDP</Service>
+            </Services>
+            <DestinationNetworks>
+                <Network>#Port2:1</Network>
+            </DestinationNetworks>
+            <DSCPMarking>-1</DSCPMarking>
+            <WebFilter>None</WebFilter>
+            <WebCategoryBaseQoSPolicy> </WebCategoryBaseQoSPolicy>
+            <BlockQuickQuic>Disable</BlockQuickQuic>
+            <ScanVirus>Disable</ScanVirus>
+            <ZeroDayProtection>Disable</ZeroDayProtection>
+            <ProxyMode>Disable</ProxyMode>
+            <DecryptHTTPS>Disable</DecryptHTTPS>
+            <ApplicationControl>None</ApplicationControl>
+            <ApplicationBaseQoSPolicy> </ApplicationBaseQoSPolicy>
+            <IntrusionPrevention>None</IntrusionPrevention>
+            <NDRActiveThreatIntelligence>Disable</NDRActiveThreatIntelligence>
+            <TrafficShappingPolicy>None</TrafficShappingPolicy>
+            <ScanSMTP>Disable</ScanSMTP>
+            <ScanSMTPS>Disable</ScanSMTPS>
+            <ScanIMAP>Disable</ScanIMAP>
+            <ScanIMAPS>Disable</ScanIMAPS>
+            <ScanPOP3>Disable</ScanPOP3>
+            <ScanPOP3S>Disable</ScanPOP3S>
+            <ScanFTP>Disable</ScanFTP>
+            <SourceSecurityHeartbeat>Disable</SourceSecurityHeartbeat>
+            <MinimumSourceHBPermitted>No Restriction</MinimumSourceHBPermitted>
+            <DestSecurityHeartbeat>Disable</DestSecurityHeartbeat>
+            <MinimumDestinationHBPermitted>No Restriction</MinimumDestinationHBPermitted>
+        </NetworkPolicy>
+    </FirewallRule>
+    <FirewallRule transactionid="">
+        <Name>DNAT to srv.sfos.local</Name>
+        <Description>DNAT to srv.sfos.local</Description>
+        <IPFamily>IPv4</IPFamily>
+        <Status>Enable</Status>
+        <Position>After</Position>
+        <PolicyType>Network</PolicyType>
+        <After>
+            <Name>DNAT to wrk.sfos.local</Name>
+        </After>
+        <NetworkPolicy>
+            <Action>Accept</Action>
+            <LogTraffic>Enable</LogTraffic>
+            <SkipLocalDestined>Disable</SkipLocalDestined>
+            <SourceZones>
+                <Zone>WAN</Zone>
+            </SourceZones>
+            <DestinationZones>
+                <Zone>LAN</Zone>
+            </DestinationZones>
+            <Schedule>All The Time</Schedule>
+            <SourceNetworks>
+                <Network>192.168.122.0/24</Network>
+            </SourceNetworks>
+            <Services>
+                <Service>RDP</Service>
+            </Services>
+            <DestinationNetworks>
+                <Network>#Port2:0</Network>
+            </DestinationNetworks>
+            <DSCPMarking>-1</DSCPMarking>
+            <WebFilter>None</WebFilter>
+            <WebCategoryBaseQoSPolicy> </WebCategoryBaseQoSPolicy>
+            <BlockQuickQuic>Disable</BlockQuickQuic>
+            <ScanVirus>Disable</ScanVirus>
+            <ZeroDayProtection>Disable</ZeroDayProtection>
+            <ProxyMode>Disable</ProxyMode>
+            <DecryptHTTPS>Disable</DecryptHTTPS>
+            <ApplicationControl>None</ApplicationControl>
+            <ApplicationBaseQoSPolicy> </ApplicationBaseQoSPolicy>
+            <IntrusionPrevention>None</IntrusionPrevention>
+            <NDRActiveThreatIntelligence>Disable</NDRActiveThreatIntelligence>
+            <TrafficShappingPolicy>None</TrafficShappingPolicy>
+            <ScanSMTP>Disable</ScanSMTP>
+            <ScanSMTPS>Disable</ScanSMTPS>
+            <ScanIMAP>Disable</ScanIMAP>
+            <ScanIMAPS>Disable</ScanIMAPS>
+            <ScanPOP3>Disable</ScanPOP3>
+            <ScanPOP3S>Disable</ScanPOP3S>
+            <ScanFTP>Disable</ScanFTP>
+            <SourceSecurityHeartbeat>Disable</SourceSecurityHeartbeat>
+            <MinimumSourceHBPermitted>No Restriction</MinimumSourceHBPermitted>
+            <DestSecurityHeartbeat>Disable</DestSecurityHeartbeat>
+            <MinimumDestinationHBPermitted>No Restriction</MinimumDestinationHBPermitted>
+        </NetworkPolicy>
+    </FirewallRule>
+    <FirewallRule transactionid="">
+        <Name>Services</Name>
+        <Description/>
+        <IPFamily>IPv4</IPFamily>
+        <Status>Enable</Status>
+        <Position>After</Position>
+        <PolicyType>Network</PolicyType>
+        <After>
+            <Name>DNAT to srv.sfos.local</Name>
+        </After>
+        <NetworkPolicy>
+            <Action>Accept</Action>
+            <LogTraffic>Enable</LogTraffic>
+            <SkipLocalDestined>Disable</SkipLocalDestined>
+            <SourceZones>
+                <Zone>LAN</Zone>
+            </SourceZones>
+            <DestinationZones>
+                <Zone>WAN</Zone>
+            </DestinationZones>
+            <Schedule>All The Time</Schedule>
+            <SourceNetworks>
+                <Network>LAN_Network</Network>
+            </SourceNetworks>
+            <Services>
+                <Service>DNS</Service>
+            </Services>
+            <DSCPMarking>-1</DSCPMarking>
+            <WebFilter>None</WebFilter>
+            <WebCategoryBaseQoSPolicy> </WebCategoryBaseQoSPolicy>
+            <BlockQuickQuic>Disable</BlockQuickQuic>
+            <ScanVirus>Disable</ScanVirus>
+            <ZeroDayProtection>Disable</ZeroDayProtection>
+            <ProxyMode>Disable</ProxyMode>
+            <DecryptHTTPS>Disable</DecryptHTTPS>
+            <ApplicationControl>None</ApplicationControl>
+            <ApplicationBaseQoSPolicy> </ApplicationBaseQoSPolicy>
+            <IntrusionPrevention>None</IntrusionPrevention>
+            <NDRActiveThreatIntelligence>Disable</NDRActiveThreatIntelligence>
+            <TrafficShappingPolicy>None</TrafficShappingPolicy>
+            <ScanSMTP>Disable</ScanSMTP>
+            <ScanSMTPS>Disable</ScanSMTPS>
+            <ScanIMAP>Disable</ScanIMAP>
+            <ScanIMAPS>Disable</ScanIMAPS>
+            <ScanPOP3>Disable</ScanPOP3>
+            <ScanPOP3S>Disable</ScanPOP3S>
+            <ScanFTP>Disable</ScanFTP>
+            <SourceSecurityHeartbeat>Disable</SourceSecurityHeartbeat>
+            <MinimumSourceHBPermitted>No Restriction</MinimumSourceHBPermitted>
+            <DestSecurityHeartbeat>Disable</DestSecurityHeartbeat>
+            <MinimumDestinationHBPermitted>No Restriction</MinimumDestinationHBPermitted>
+        </NetworkPolicy>
+    </FirewallRule>
+    <FirewallRule transactionid="">
+        <Name>SSL VPN Rule</Name>
+        <Description/>
+        <IPFamily>IPv4</IPFamily>
+        <Status>Enable</Status>
+        <Position>After</Position>
+        <PolicyType>Network</PolicyType>
+        <After>
+            <Name>Services</Name>
+        </After>
+        <NetworkPolicy>
+            <Action>Accept</Action>
+            <LogTraffic>Enable</LogTraffic>
+            <SkipLocalDestined>Disable</SkipLocalDestined>
+            <SourceZones>
+                <Zone>VPN</Zone>
+            </SourceZones>
+            <DestinationZones>
+                <Zone>LAN</Zone>
+            </DestinationZones>
+            <Schedule>All The Time</Schedule>
+            <SourceNetworks>
+                <Network>##ALL_SSLVPN_RW</Network>
+            </SourceNetworks>
+            <DestinationNetworks>
+                <Network>192.168.10.0/24</Network>
+            </DestinationNetworks>
+            <DSCPMarking>-1</DSCPMarking>
+            <WebFilter>None</WebFilter>
+            <WebCategoryBaseQoSPolicy> </WebCategoryBaseQoSPolicy>
+            <BlockQuickQuic>Disable</BlockQuickQuic>
+            <ScanVirus>Disable</ScanVirus>
+            <ZeroDayProtection>Disable</ZeroDayProtection>
+            <ProxyMode>Disable</ProxyMode>
+            <DecryptHTTPS>Disable</DecryptHTTPS>
+            <ApplicationControl>None</ApplicationControl>
+            <ApplicationBaseQoSPolicy> </ApplicationBaseQoSPolicy>
+            <IntrusionPrevention>None</IntrusionPrevention>
+            <NDRActiveThreatIntelligence>Disable</NDRActiveThreatIntelligence>
+            <TrafficShappingPolicy>None</TrafficShappingPolicy>
+            <ScanSMTP>Disable</ScanSMTP>
+            <ScanSMTPS>Disable</ScanSMTPS>
+            <ScanIMAP>Disable</ScanIMAP>
+            <ScanIMAPS>Disable</ScanIMAPS>
+            <ScanPOP3>Disable</ScanPOP3>
+            <ScanPOP3S>Disable</ScanPOP3S>
+            <ScanFTP>Disable</ScanFTP>
+            <SourceSecurityHeartbeat>Disable</SourceSecurityHeartbeat>
+            <MinimumSourceHBPermitted>No Restriction</MinimumSourceHBPermitted>
+            <DestSecurityHeartbeat>Disable</DestSecurityHeartbeat>
+            <MinimumDestinationHBPermitted>No Restriction</MinimumDestinationHBPermitted>
+        </NetworkPolicy>
+    </FirewallRule>
+    <FirewallRule transactionid="">
+        <Name>Default WAN Access</Name>
+        <Description/>
+        <IPFamily>IPv4</IPFamily>
+        <Status>Enable</Status>
+        <Position>After</Position>
+        <PolicyType>Network</PolicyType>
+        <After>
+            <Name>SSL VPN Rule</Name>
+        </After>
+        <NetworkPolicy>
+            <Action>Accept</Action>
+            <LogTraffic>Enable</LogTraffic>
+            <SkipLocalDestined>Disable</SkipLocalDestined>
+            <SourceZones>
+                <Zone>LAN</Zone>
+                <Zone>WiFi</Zone>
+            </SourceZones>
+            <DestinationZones>
+                <Zone>WAN</Zone>
+            </DestinationZones>
+            <Schedule>All The Time</Schedule>
+            <DSCPMarking>-1</DSCPMarking>
+            <WebFilter>No Explicit Content</WebFilter>
+            <WebCategoryBaseQoSPolicy> </WebCategoryBaseQoSPolicy>
+            <BlockQuickQuic>Enable</BlockQuickQuic>
+            <ScanVirus>Enable</ScanVirus>
+            <ZeroDayProtection>Enable</ZeroDayProtection>
+            <ProxyMode>Disable</ProxyMode>
+            <DecryptHTTPS>Disable</DecryptHTTPS>
+            <ApplicationControl>Allow All</ApplicationControl>
+            <ApplicationBaseQoSPolicy> </ApplicationBaseQoSPolicy>
+            <IntrusionPrevention>LAN TO WAN</IntrusionPrevention>
+            <NDRActiveThreatIntelligence>Enable</NDRActiveThreatIntelligence>
+            <TrafficShappingPolicy>None</TrafficShappingPolicy>
+            <ScanSMTP>Disable</ScanSMTP>
+            <ScanSMTPS>Disable</ScanSMTPS>
+            <ScanIMAP>Disable</ScanIMAP>
+            <ScanIMAPS>Disable</ScanIMAPS>
+            <ScanPOP3>Disable</ScanPOP3>
+            <ScanPOP3S>Disable</ScanPOP3S>
+            <ScanFTP>Enable</ScanFTP>
+            <SourceSecurityHeartbeat>Disable</SourceSecurityHeartbeat>
+            <MinimumSourceHBPermitted>No Restriction</MinimumSourceHBPermitted>
+            <DestSecurityHeartbeat>Disable</DestSecurityHeartbeat>
+            <MinimumDestinationHBPermitted>No Restriction</MinimumDestinationHBPermitted>
+        </NetworkPolicy>
+    </FirewallRule>
+</Response>

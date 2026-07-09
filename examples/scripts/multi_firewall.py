@@ -15,7 +15,7 @@ from typing import Any, Dict, List
 project_root = Path(__file__).parent.parent.parent  # examples/scripts -> project root
 sys.path.insert(0, str(project_root))
 
-from firewall_api import SophosFirewallError, SophosFirewallManager  # noqa: E402
+from firewall_api import SophosFirewallManager  # noqa: E402
 
 
 def main() -> int:
@@ -68,7 +68,7 @@ def main() -> int:
                 )
                 connected_firewalls.append(fw_config["name"])
                 print(f"✅ Added {fw_config['name']} ({fw_config['firewall_ip']})")
-            except (SophosFirewallError, ValueError) as e:
+            except ValueError as e:
                 print(f"❌ Failed to add {fw_config['name']}: {e}")
 
         if not connected_firewalls:
@@ -92,7 +92,7 @@ def main() -> int:
                 count = len(hosts_data)
                 total_hosts += count
                 print(f"  • {fw_name:20}: {count:4} hosts")
-            except (SophosFirewallError, KeyError) as e:
+            except KeyError as e:
                 print(f"  • {fw_name:20}: Error - {e}")
 
         print(f"\n🔥 Total hosts across all firewalls: {total_hosts}")
@@ -118,7 +118,7 @@ def main() -> int:
                 fw.create("IPHost", test_host_data)
                 print(f"  ✅ {fw_name}: Created successfully")
                 success_count += 1
-            except (SophosFirewallError, KeyError) as e:
+            except KeyError as e:
                 print(f"  ❌ {fw_name}: {e}")
 
         print(f"\n🔥 Success rate: {success_count}/{len(connected_firewalls)} firewalls")
@@ -146,7 +146,7 @@ def main() -> int:
                     fw = SophosFirewallManager.get(fw_name)
                     fw.delete("IPHost", "MULTI_TEST_Server")
                     print(f"  ✅ {fw_name}: Deleted successfully")
-                except (SophosFirewallError, KeyError) as e:
+                except KeyError as e:
                     print(f"  ❌ {fw_name}: {e}")
         else:
             print("⏭️  Skipping cleanup")
@@ -162,7 +162,7 @@ def main() -> int:
         print(f"  • Managed firewalls: {len(connected_firewalls)}")
         print(f"  • Connected firewalls: {', '.join(connected_firewalls)}")
 
-    except (SophosFirewallError, KeyError, ValueError) as e:
+    except (KeyError, ValueError) as e:
         print(f"\n❌ Multi-firewall management error: {e}")
         return 1
 

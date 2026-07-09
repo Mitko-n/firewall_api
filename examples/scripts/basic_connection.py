@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Basic Connection Example
 
@@ -19,7 +18,7 @@ from pathlib import Path
 project_root = Path(__file__).parent.parent.parent  # examples/scripts -> project root
 sys.path.insert(0, str(project_root))
 
-from firewall_api import SophosFirewall, SophosFirewallError  # noqa: E402
+from firewall_api import SophosFirewall  # noqa: E402
 
 # Configuration - Use environment variables for security
 FIREWALL_HOST = os.getenv("SOPHOS_HOST", "172.16.17.30")
@@ -55,7 +54,7 @@ def main() -> int:
                     print("Connection verified - Admin settings retrieved")
                 else:
                     print("No admin settings found")
-            except SophosFirewallError as e:
+            except Exception as e:
                 print(f"Failed to get admin settings: {e}")
 
             # Example 2: List some basic entities
@@ -71,7 +70,7 @@ def main() -> int:
                     entities = response.data if response else []
                     count = len(entities) if isinstance(entities, list) else (1 if entities else 0)
                     print(f"  - {entity_type:15}: {count} items")
-                except SophosFirewallError as e:
+                except Exception as e:
                     print(f"  - {entity_type:15}: Error - {str(e)[:50]}...")
 
             # Example 3: Get firewall version (if available)
@@ -85,14 +84,14 @@ def main() -> int:
                     print("Device access information retrieved")
                 else:
                     print("No device access information available")
-            except SophosFirewallError as e:
+            except Exception as e:
                 print(f"Could not get device info: {e}")
 
             print(f"\nConnected to: {FIREWALL_HOST}")
             print(f"Username: {USERNAME}")
             print(f"SSL Verify: {not fw.session.verify if fw.session else 'Unknown'}")
 
-    except SophosFirewallError as e:
+    except Exception as e:
         print(f"\nConnection failed: {e}")
         print("\nTroubleshooting tips:")
         print("   - Check if the firewall IP is correct and reachable")

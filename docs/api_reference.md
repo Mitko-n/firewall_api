@@ -91,7 +91,7 @@ create(entity_type: str, entity_data: Dict[str, Any]) -> FirewallApiResponse
 - `FirewallApiResponse`: Typed success result containing `status`, `message`, and `data`.
 
 **Raises:**
-- `AuthenticationError`, `ValidationError`, `NotFoundError`, `APIError`, `FirewallConnectionError` on failure.
+- `ValueError` for validation errors, `KeyError` for not found, `RuntimeError` for API/connection errors.
 
 **Example:**
 ```python
@@ -124,7 +124,7 @@ read(
 - `FirewallApiResponse`: Typed success result containing `status`, `message`, and `data` (list of entities).
 
 **Raises:**
-- `AuthenticationError`, `ValidationError`, `NotFoundError`, `APIError`, `FirewallConnectionError` on failure.
+- `ValueError` for validation errors, `KeyError` for not found, `RuntimeError` for API/connection errors.
 
 **Examples:**
 ```python
@@ -154,9 +154,9 @@ update(entity_type: str, entity_data: Dict[str, Any]) -> FirewallApiResponse
 - `FirewallApiResponse`: Typed success result for the update operation.
 
 **Raises:**
-- `ValidationError`: If `Name` is missing from `entity_data`.
-- `NotFoundError`: If the entity does not exist.
-- `APIError`, `FirewallConnectionError` on failure.
+- `ValueError`: If `Name` is missing from `entity_data`, or on validation errors.
+- `KeyError`: If the entity does not exist.
+- `RuntimeError` on API or connection failures.
 
 **Behavior:**
 - Keys you provide that already exist → **overwritten**
@@ -185,8 +185,8 @@ replace(entity_type: str, entity_data: Dict[str, Any]) -> FirewallApiResponse
 - `FirewallApiResponse`: Typed success result for the replace operation.
 
 **Raises:**
-- `ValidationError`: If `Name` is missing from `entity_data`.
-- `APIError`, `FirewallConnectionError` on failure.
+- `ValueError`: If `Name` is missing from `entity_data`.
+- `RuntimeError` on API or connection failures.
 
 **Behavior:**
 - Keys you provide → **written as-is**
@@ -224,7 +224,7 @@ delete(
 - `FirewallApiResponse`: Typed success result for the delete operation.
 
 **Raises:**
-- `NotFoundError`, `APIError`, `FirewallConnectionError` on failure.
+- `KeyError` for not found, `RuntimeError` on API or connection failures.
 
 **Example:**
 ```python
@@ -250,9 +250,9 @@ create_settings(entity_type: str, new_entity_data: Dict[str, Any]) -> FirewallAp
 - `FirewallApiResponse`: Typed success result for the settings create operation.
 
 **Raises:**
-- `ValidationError`: If `Name` is missing from `new_entity_data`.
-- `NotFoundError`: If the entity does not exist.
-- `APIError`, `FirewallConnectionError` on failure.
+- `ValueError`: If `Name` is missing from `new_entity_data`.
+- `KeyError`: If the entity does not exist.
+- `RuntimeError` on API or connection failures.
 
 **Behavior:**
 - Reads existing entity first
@@ -278,9 +278,9 @@ update_settings(entity_type: str, new_entity_data: Dict[str, Any]) -> FirewallAp
 - `FirewallApiResponse`: Typed success result for the settings update operation.
 
 **Raises:**
-- `ValidationError`: If `Name` is missing from `new_entity_data`.
-- `NotFoundError`: If the entity does not exist.
-- `APIError`, `FirewallConnectionError` on failure.
+- `ValueError`: If `Name` is missing from `new_entity_data`.
+- `KeyError`: If the entity does not exist.
+- `RuntimeError` on API or connection failures.
 
 **Behavior:**
 - Reads existing entity first
@@ -306,9 +306,9 @@ delete_settings(entity_type: str, new_entity_data: Dict[str, Any]) -> FirewallAp
 - `FirewallApiResponse`: Typed success result for the settings delete operation.
 
 **Raises:**
-- `ValidationError`: If `Name` is missing from `new_entity_data`.
-- `NotFoundError`: If the entity does not exist.
-- `APIError`, `FirewallConnectionError` on failure.
+- `ValueError`: If `Name` is missing from `new_entity_data`.
+- `KeyError`: If the entity does not exist.
+- `RuntimeError` on API or connection failures.
 
 **Behavior:**
 - Reads existing entity first
@@ -530,84 +530,6 @@ firewall_names = SophosFirewallManager.list()
 print(f"Registered firewalls: {firewall_names}")
 ```
 
-## Logging Module
-
-The `firewall_api.logging` module provides centralized logging setup for the library.
-
-#### SophosFirewallLogger Class
-
-```python
-class SophosFirewallLogger:
-    """Centralized logging configuration for the library."""
-```
-
-##### get_logger()
-
-Get a configured logger instance.
-
-```python
-@classmethod
-get_logger(cls, name: str = "firewall_api") -> logging.Logger
-```
-
-**Parameters:**
-- `name`: Logger name (default: "firewall_api")
-
-**Returns:**
-- `logging.Logger`: Configured logger instance
-
-**Example:**
-```python
-from firewall_api.logging import SophosFirewallLogger
-
-logger = SophosFirewallLogger.get_logger("my_app")
-logger.info("Application started")
-```
-
-##### configure()
-
-Configure logging with custom settings.
-
-```python
-@classmethod
-configure(
-    cls,
-    level: str = "INFO",
-    log_file: Optional[str] = None,
-    log_format: Optional[str] = None,
-    enable_console: bool = True
-) -> None
-```
-
-**Parameters:**
-- `level`: Logging level ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
-- `log_file`: Optional file path for log output
-- `log_format`: Custom log format string
-- `enable_console`: Whether to enable console output
-
-**Example:**
-```python
-from firewall_api.logging import SophosFirewallLogger
-
-# Configure logging to file with DEBUG level
-SophosFirewallLogger.configure(
-    level="DEBUG",
-    log_file="firewall_api.log",
-    enable_console=True
-)
-```
-
-You can also import convenience helpers directly from the package:
-
-```python
-from firewall_api import configure_logging, enable_debug_logging, get_logger
-
-configure_logging(level="INFO", enable_console=True)
-logger = get_logger("my_app")
-logger.info("Application started")
-```
-
-
 ## Constants and Enums
 
 ### Filter Criteria Constants
@@ -644,68 +566,6 @@ class _SettingsMode(Enum):
 ```
 
 ## Exception Classes
-
-### Base Exception
-
-#### SophosFirewallError
-
-Base exception class for firewall API errors.
-
-```python
-class SophosFirewallError(Exception):
-    """Base exception for Sophos Firewall API errors."""
-```
-
-### Specific Exception Classes
-
-#### AuthenticationError
-
-```python
-class AuthenticationError(SophosFirewallError):
-    """Raised when authentication fails."""
-```
-
-#### APIError
-
-```python
-class APIError(SophosFirewallError):
-    """Raised when API request fails."""
-```
-
-#### ValidationError
-
-```python
-class ValidationError(SophosFirewallError):
-    """Raised when input validation fails."""
-```
-
-#### FirewallConnectionError
-
-```python
-class FirewallConnectionError(SophosFirewallError):
-    """Raised when connection to firewall fails."""
-```
-
-#### ConfigurationError
-
-```python
-class ConfigurationError(SophosFirewallError):
-    """Raised when configuration is invalid."""
-```
-
-#### NotFoundError
-
-```python
-class NotFoundError(APIError):
-    """Raised when a requested resource is not found on the firewall."""
-```
-
-#### ParseError
-
-```python
-class ParseError(APIError):
-    """Raised when parsing an API response fails."""
-```
 
 ## Type Definitions
 

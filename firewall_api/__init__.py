@@ -35,15 +35,6 @@ from .client import (
     FirewallApiResponse,
     SophosFirewall,
 )
-from .exceptions import (
-    APIError,
-    AuthenticationError,
-    ConfigurationError,
-    FirewallConnectionError,
-    SophosFirewallError,
-    ValidationError,
-)
-from .logging import configure_logging, enable_debug_logging, get_logger
 from .manager import SophosFirewallManager
 
 # Fallback constant version (used when metadata lookup isn't available)
@@ -69,15 +60,6 @@ __all__ = [
     "__version__",
     "__version_info__",
     "__author__",
-    "SophosFirewallError",
-    "AuthenticationError",
-    "APIError",
-    "ValidationError",
-    "FirewallConnectionError",
-    "ConfigurationError",
-    "get_logger",
-    "configure_logging",
-    "enable_debug_logging",
 ]
 
 

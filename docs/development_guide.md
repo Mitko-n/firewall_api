@@ -95,30 +95,6 @@
 - Enable mypy type checking
 - Set up flake8 as external linter
 
-### Logging and Configuration Setup
-
-#### Using the Logging Module
-
-The library provides a centralized logging configuration. For development:
-
-```python
-from firewall_api.logging import SophosFirewallLogger
-
-# Configure for development (DEBUG level, console output)
-SophosFirewallLogger.configure(
-    level="DEBUG",
-    enable_console=True
-)
-
-# Get a logger for your module
-logger = SophosFirewallLogger.get_logger("my_development_module")
-logger.debug("Debugging firewall connection")
-logger.info("Connection established")
-```
-
-#### Using Configuration Classes
-
-
 ## Code Architecture
 
 ### Project Structure
@@ -127,9 +103,7 @@ firewall_api/
 ├── firewall_api/           # Main package
 │   ├── __init__.py         # Package exports
 │   ├── client.py           # Core SophosFirewall class
-│   ├── manager.py          # Multi-firewall management
-│   ├── exceptions.py       # Custom exceptions
-│   └── logging.py          # Logging configuration
+│   └── manager.py          # Multi-firewall management
 ├── examples/               # Usage examples
 │   ├── scripts/            # Python example scripts
 │   └── notebooks/          # Jupyter notebooks

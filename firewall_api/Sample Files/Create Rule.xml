@@ -1,0 +1,152 @@
+<Request>
+   <Login>
+        <Username>{{username}}</Username>
+        <Password >{{password}}</Password>
+    </Login>
+    <Set operation="add">
+       <FirewallRule transactionid="">
+        <Name>Demo2 LAN-To-WAN rule</Name>
+        <Description/>
+        <IPFamily>IPv4</IPFamily>
+        <Status>Enable</Status>
+        <Position>After</Position>
+        <PolicyType>Network</PolicyType>
+        <After>
+            <Name>demo-firewall-rule</Name>
+        </After>
+        <NetworkPolicy>
+            <Action>Accept</Action>
+            <LogTraffic>Disable</LogTraffic>
+            <SkipLocalDestined>Disable</SkipLocalDestined>
+            <SourceZones>
+                <Zone>LAN</Zone>
+            </SourceZones>
+            <DestinationZones>
+                <Zone>WAN</Zone>
+            </DestinationZones>
+            <Schedule>All The Time</Schedule>
+            <SourceNetworks>
+                <Network>LAN-network-10.10.10.0</Network>
+            </SourceNetworks>
+            <DestinationNetworks>
+                <Network>Internet IPv4 group</Network>
+            </DestinationNetworks>
+            <DSCPMarking>-1</DSCPMarking>
+            <WebFilter>Allow All</WebFilter>
+            <WebCategoryBaseQoSPolicy> </WebCategoryBaseQoSPolicy>
+            <BlockQuickQuic>Enable</BlockQuickQuic>
+            <ScanVirus>Enable</ScanVirus>
+            <ZeroDayProtection>Disable</ZeroDayProtection>
+            <ProxyMode>Disable</ProxyMode>
+            <DecryptHTTPS>Enable</DecryptHTTPS>
+            <ApplicationControl>Allow All</ApplicationControl>
+            <ApplicationBaseQoSPolicy> </ApplicationBaseQoSPolicy>
+            <IntrusionPrevention>LAN TO WAN</IntrusionPrevention>
+            <TrafficShappingPolicy>None</TrafficShappingPolicy>
+            <ScanSMTP>Disable</ScanSMTP>
+            <ScanSMTPS>Disable</ScanSMTPS>
+            <ScanIMAP>Disable</ScanIMAP>
+            <ScanIMAPS>Disable</ScanIMAPS>
+            <ScanPOP3>Disable</ScanPOP3>
+            <ScanPOP3S>Disable</ScanPOP3S>
+            <ScanFTP>Disable</ScanFTP>
+            <SourceSecurityHeartbeat>Disable</SourceSecurityHeartbeat>
+            <MinimumSourceHBPermitted>No Restriction</MinimumSourceHBPermitted>
+            <DestSecurityHeartbeat>Disable</DestSecurityHeartbeat>
+            <MinimumDestinationHBPermitted>No Restriction</MinimumDestinationHBPermitted>
+        </NetworkPolicy>
+      </FirewallRule>
+    </Set>
+</Request>
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<Response APIVersion="2200.1" IPS_CAT_VER="1" IS_WIFI6="0">
+    <Login>
+        <status>Authentication Successful</status>
+    </Login>
+    <FirewallRule transactionid="">
+        <Status code="501">Configuration parameters validation failed.</Status>
+        <InvalidParams>
+            <Params>/FirewallRule/HTTPBasedPolicy/SourceNetworks/Network</Params>
+        </InvalidParams>
+    </FirewallRule>
+</Response>
+
+
+
+
+
+
+
+<Request>
+   <Login>
+        <Username>{{username}}</Username>
+        <Password >{{password}}</Password>
+    </Login>
+    <Set operation="add">
+       <FirewallRule transactionid="">
+        <Name>Demo2 LAN-To-WAN rule</Name>
+        <Description/>
+        <IPFamily>IPv4</IPFamily>
+        <Status>Enable</Status>
+        <Position>After</Position>
+        <PolicyType>Network</PolicyType>
+        <After>
+            <Name>demo-firewall-rule</Name>
+        </After>
+        <NetworkPolicy>
+            <Action>Accept</Action>
+            <LogTraffic>Disable</LogTraffic>
+            <SkipLocalDestined>Disable</SkipLocalDestined>
+            <SourceZones>
+                <Zone>LAN</Zone>
+            </SourceZones>
+            <DestinationZones>
+                <Zone>WAN</Zone>
+            </DestinationZones>
+            <Schedule>All The Time</Schedule>
+            <SourceNetworks>
+                <Network>192.168.122.0/24</Network>
+            </SourceNetworks>
+            <DestinationNetworks>
+                <Network>Internet IPv4 group</Network>
+            </DestinationNetworks>
+            <DSCPMarking>-1</DSCPMarking>
+            <WebFilter>Allow All</WebFilter>
+            <WebCategoryBaseQoSPolicy> </WebCategoryBaseQoSPolicy>
+            <BlockQuickQuic>Enable</BlockQuickQuic>
+            <ScanVirus>Enable</ScanVirus>
+            <ZeroDayProtection>Disable</ZeroDayProtection>
+            <ProxyMode>Disable</ProxyMode>
+            <DecryptHTTPS>Enable</DecryptHTTPS>
+            <ApplicationControl>Allow All</ApplicationControl>
+            <ApplicationBaseQoSPolicy> </ApplicationBaseQoSPolicy>
+            <IntrusionPrevention>LAN TO WAN</IntrusionPrevention>
+            <TrafficShappingPolicy>None</TrafficShappingPolicy>
+            <ScanSMTP>Disable</ScanSMTP>
+            <ScanSMTPS>Disable</ScanSMTPS>
+            <ScanIMAP>Disable</ScanIMAP>
+            <ScanIMAPS>Disable</ScanIMAPS>
+            <ScanPOP3>Disable</ScanPOP3>
+            <ScanPOP3S>Disable</ScanPOP3S>
+            <ScanFTP>Disable</ScanFTP>
+            <SourceSecurityHeartbeat>Disable</SourceSecurityHeartbeat>
+            <MinimumSourceHBPermitted>No Restriction</MinimumSourceHBPermitted>
+            <DestSecurityHeartbeat>Disable</DestSecurityHeartbeat>
+            <MinimumDestinationHBPermitted>No Restriction</MinimumDestinationHBPermitted>
+        </NetworkPolicy>
+      </FirewallRule>
+    </Set>
+</Request>
+
+<?xml version="1.0" encoding="UTF-8"?>
+<Response APIVersion="2200.1" IPS_CAT_VER="1" IS_WIFI6="0">
+    <Login>
+        <status>Authentication Successful</status>
+    </Login>
+    <FirewallRule transactionid="">
+        <Status code="200">Configuration applied successfully.</Status>
+    </FirewallRule>
+</Response>

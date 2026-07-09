@@ -1,5 +1,4 @@
 import ipaddress
-import logging
 import re
 import warnings
 import xml.parsers.expat as _expat
@@ -14,15 +13,6 @@ import requests
 import urllib3
 import xmltodict
 from urllib3.exceptions import InsecureRequestWarning
-
-from .exceptions import (
-    APIError,
-    AuthenticationError,
-    FirewallConnectionError,
-    NotFoundError,
-    ParseError,
-    ValidationError,
-)
 
 # Comparison operators
 EQ = "="
@@ -53,8 +43,7 @@ def _showwarning(
     line: Optional[str] = None,
 ) -> None:
     # Suppress unused argument warnings
-    _ = (filename, lineno, file, line)
-    logging.getLogger("firewall_api").warning("%s: %s", getattr(category, "__name__", str(category)), message)
+    _ = (filename, lineno, file, line, category, message)
 
 
 warnings.showwarning = _showwarning
@@ -256,20 +245,16 @@ class SophosFirewall:
 
         return FirewallApiResponse(status=404, message="Resource not found.", data=[])
 
-    def _perform_action(self, xml_action: str, entity: str, raise_on_error: Optional[bool] = None) -> FirewallApiResponse:
+    def _perform_action(self, xml_action: str, entity: str) -> FirewallApiResponse:
         """
         Send XML action to API and return formatted response.
         :param xml_action: XML string for the API action.
         :param entity: Entity type string.
-        :param raise_on_error: If True, raise exceptions on non-success statuses. If False, return FirewallApiResponse instead. If None, use class default.
         :return: FirewallApiResponse
         """
-        # Use method argument if provided, else class-level default
-        if raise_on_error is None:
-            raise_on_error = self.raise_on_error
 
         if self.closed or self.session is None:
-            raise FirewallConnectionError("Connection closed")
+            raise RuntimeError("Connection closed")
 
         full_xml = f"<Request>{self.xml_login}{xml_action}</Request>"
         try:
@@ -280,23 +265,23 @@ class SophosFirewall:
                 timeout=self.timeout,
             )
         except requests.RequestException as exc:
-            if raise_on_error:
-                raise FirewallConnectionError("Failed to send request") from exc
+            if self.raise_on_error:
+                raise RuntimeError("Failed to send request") from exc
             return FirewallApiResponse(status=0, message=f"Failed to send request: {exc}", data=[])
 
         try:
             resp.raise_for_status()
         except requests.HTTPError as exc:
-            if raise_on_error:
+            if self.raise_on_error:
                 # Transport-level HTTP errors
-                raise APIError(f"HTTP error: {exc}") from exc
+                raise RuntimeError(f"HTTP error: {exc}") from exc
             return FirewallApiResponse(status=getattr(resp, "status_code", 0), message=f"HTTP error: {exc}", data=[])
 
         try:
             parsed = xmltodict.parse(resp.content.decode(), attr_prefix="", cdata_key="text")
         except (_expat.ExpatError, UnicodeDecodeError) as exc:
-            if raise_on_error:
-                raise ParseError("Failed to parse XML response") from exc
+            if self.raise_on_error:
+                raise ValueError("Failed to parse XML response") from exc
             return FirewallApiResponse(status=0, message="Failed to parse XML response", data=[])
 
         result = self._format_xml_response(parsed, entity)
@@ -306,21 +291,21 @@ class SophosFirewall:
         if result.status in (200, 216):
             return result
 
-        if raise_on_error:
+        if self.raise_on_error:
             # Authentication errors
             if result.status in (401, 403) or "auth" in (result.message or "").lower():
-                raise AuthenticationError(result.message)
+                raise RuntimeError(result.message)
 
             # Not found
             if result.status == 404:
-                raise NotFoundError(result.message)
+                raise KeyError(result.message)
 
             # Validation / bad request
             if 400 <= result.status < 500:
-                raise ValidationError(result.message)
+                raise ValueError(result.message)
 
-            # Fallback to generic API error for 5xx and others
-            raise APIError(result.message)
+            # Fallback to generic error for 5xx and others
+            raise RuntimeError(result.message)
 
         # Default (non-raising) behavior: return FirewallApiResponse containing status/message/data
         return result
@@ -384,8 +369,6 @@ class SophosFirewall:
         :param response: FirewallApiResponse or API response dict.
         :return: response with surfaced status/message if present.
         """
-        logger = logging.getLogger("firewall_api")
-
         # FirewallApiResponse path
         if hasattr(response, "data") and isinstance(response.data, list) and len(response.data) > 0:
             first = response.data[0]
@@ -401,8 +384,8 @@ class SophosFirewall:
                 if str(code).isdigit():
                     try:
                         response.status = int(code)
-                    except (ValueError, AttributeError) as e:
-                        logger.debug("Failed to set response.status: %s", e)
+                    except (ValueError, AttributeError):
+                        pass
                     response.message = message
             return response
 
@@ -420,8 +403,8 @@ class SophosFirewall:
                 try:
                     response["status"] = str(code)
                     response["message"] = message
-                except (TypeError, KeyError) as e:
-                    logger.debug("Failed to set response['status']: %s", e)
+                except (TypeError, KeyError):
+                    pass
             else:
                 response["status"] = response.get("status", "")
         return response
@@ -465,19 +448,19 @@ class SophosFirewall:
         Merge update: modifies existing keys and adds new keys to the firewall entity.
         Keys you provide that already exist are overwritten. Keys you provide that don't exist are added.
         Keys you omit are preserved from the existing entity.
-        Requires entity to exist; raises NotFoundError if absent.
+        Requires entity to exist; raises KeyError if absent.
         :param entity_type: The type of entity to update.
         :param entity_data: The data for the entity to update (must include 'Name').
         :return: API response dict.
         """
         entity_name = entity_data.get("Name")
         if not entity_name:
-            raise ValidationError("entity_data must contain 'Name'")
+            raise ValueError("entity_data must contain 'Name'")
 
-        # Read existing entity (will raise NotFoundError if absent)
+        # Read existing entity (will raise KeyError if absent)
         existing = self.read(entity_type, entity_name, EQ)
         if existing.status != 216 or not existing.data:
-            raise NotFoundError("Entity not found")
+            raise KeyError("Entity not found")
 
         current = existing.data[0]
         # Deep merge: overwrite provided keys, add new keys, preserve untouched keys
@@ -501,7 +484,7 @@ class SophosFirewall:
         """
         entity_name = entity_data.get("Name")
         if not entity_name:
-            raise ValidationError("entity_data must contain 'Name'")
+            raise ValueError("entity_data must contain 'Name'")
 
         if entity_type == "Services":
             entity_data = self._remove_spaces(entity_data)
@@ -517,11 +500,11 @@ class SophosFirewall:
                 # Entity does not exist, proceed to create
                 pass
             else:
-                raise APIError(
+                raise RuntimeError(
                     f"Failed to verify existing entity before replace: "
                     f"status={existing.status}, message={existing.message}"
                 )
-        except NotFoundError:
+        except KeyError:
             # Entity does not exist, proceed to create
             pass
 
@@ -648,11 +631,11 @@ class SophosFirewall:
         """
         entity_name = new_entity_data.get("Name")
         if not entity_name:
-            raise ValidationError("new_entity_data must contain 'Name'")
+            raise ValueError("new_entity_data must contain 'Name'")
 
         existing = self.read(entity_type, entity_name, EQ)
         if existing.status != 216 or not existing.data:
-            raise NotFoundError("Entity not found")
+            raise KeyError("Entity not found")
 
         current = existing.data[0]
 
