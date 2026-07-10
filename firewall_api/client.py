@@ -287,6 +287,27 @@ class SophosFirewall:
             entity_data = [
                 {k: v for k, v in item.items() if k not in ("@transactionid", "transactionid")} for item in entity_data
             ]
+            
+            # Special handling for Login authentication responses
+            if entity == "Login" and entity_data and isinstance(entity_data[0], dict):
+                auth_status = entity_data[0].get("status")
+                if auth_status == "Authentication Successful":
+                    return FirewallApiResponse(
+                        status=200,
+                        message="Authentication Successful",
+                        data=entity_data,
+                        transaction_id=transaction_id,
+                        invalid_params=invalid_params
+                    )
+                elif auth_status == "Authentication Failure":
+                    return FirewallApiResponse(
+                        status=401,
+                        message="Authentication Failure",
+                        data=entity_data,
+                        transaction_id=transaction_id,
+                        invalid_params=invalid_params
+                    )
+            
             # Check for 'No. of records Zero.'
             if (
                 isinstance(entity_data, list)
@@ -450,22 +471,21 @@ class SophosFirewall:
 
                 if str(code).isdigit():
                     code_int = int(code)
-                    try:
+                    try:  # noqa: SIM105
                         response.status = code_int
                     except (ValueError, AttributeError):
                         pass
                     response.message = message
 
                     # Surface invalid_params if this is an error and not already set
-                    if code_int >= 400 and not response.invalid_params:
-                        if "InvalidParams" in first:
-                            invalid_params_data = first["InvalidParams"]
-                            if isinstance(invalid_params_data, dict):
-                                params = invalid_params_data.get("Params")
-                                if isinstance(params, str):
-                                    response.invalid_params = [params]
-                                elif isinstance(params, list):
-                                    response.invalid_params = params
+                    if code_int >= 400 and not response.invalid_params and "InvalidParams" in first:
+                        invalid_params_data = first["InvalidParams"]
+                        if isinstance(invalid_params_data, dict):
+                            params = invalid_params_data.get("Params")
+                            if isinstance(params, str):
+                                response.invalid_params = [params]
+                            elif isinstance(params, list):
+                                response.invalid_params = params
             return response
 
         data = response.get("data") if isinstance(response, dict) else None

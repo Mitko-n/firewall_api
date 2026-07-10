@@ -10,21 +10,27 @@ This script demonstrates how to manage different types of hosts in Sophos Firewa
 Includes CRUD operations and best practices for host management.
 """
 
-import os
 import sys
 from pathlib import Path
+from configparser import ConfigParser
 from typing import Any
 
-# Add the src directory to the path so we can import the package
-project_root = Path(__file__).parent.parent.parent  # examples/scripts -> project root
-sys.path.insert(0, str(project_root))
+from firewall_api import SophosFirewall
 
-from firewall_api import SophosFirewall  # noqa: E402
 
-# Configuration
-FIREWALL_HOST = os.getenv("SOPHOS_HOST", "172.16.17.30")
-USERNAME = os.getenv("SOPHOS_USERNAME", "admin")
-PASSWORD = os.getenv("SOPHOS_PASSWORD", "Sophos1985")
+def load_config(config_path: str) -> dict:
+    """Load firewall configuration from ini file."""
+    config = ConfigParser(interpolation=None)
+    config.read(config_path)
+    
+    return {
+        "user_name": config.get("Firewall", "user_name"),
+        "password": config.get("Firewall", "password"),
+        "firewall_ip": config.get("Firewall", "firewall_ip"),
+        "port": config.getint("Firewall", "port"),
+        "certificate_verify": config.getboolean("Firewall", "certificate_verify"),
+        "timeout": config.getfloat("Firewall", "timeout"),
+    }
 
 
 def create_ip_host(fw: Any, name: str, ip_address: str, description: str = "") -> bool:
@@ -79,10 +85,7 @@ def list_hosts(fw: Any, host_type: str = "IPHost") -> Any:
     """List hosts of specified type."""
     try:
         response = fw.read(host_type)
-        hosts = response.get("data", []) if response else []
-        # Ensure hosts is a list
-        if not isinstance(hosts, list):
-            hosts = [hosts] if hosts else []
+        hosts = response.data
 
         if not hosts:
             print(f"No {host_type} entries found")
@@ -116,10 +119,7 @@ def update_host_description(fw: Any, host_name: str, new_description: str, host_
     try:
         # First get the existing host
         response = fw.read(host_type, entity_name=host_name)
-        hosts_data = response.get("data", []) if response else []
-        # Ensure hosts_data is a list
-        if not isinstance(hosts_data, list):
-            hosts_data = [hosts_data] if hosts_data else []
+        hosts_data = response.data
 
         if not hosts_data:
             print(f"❌ Host '{host_name}' not found")
@@ -153,15 +153,90 @@ def main() -> int:
     print("🔥 Sophos Firewall - Host Management Example")
     print("=" * 50)
 
-    if os.getenv("SOPHOS_PASSWORD") is None:
-        print("⚠️  Please set your firewall credentials first via environment variables!")
-        return 1
-
     try:
-        with SophosFirewall(
-            firewall_ip=FIREWALL_HOST, user_name=USERNAME, password=PASSWORD, certificate_verify=False
-        ) as fw:
-            print(f"✅ Connected to firewall: {FIREWALL_HOST}")
+        # Get config path relative to this script
+        script_dir = Path(__file__).parent
+        config_path = str(script_dir / "../../.credentials/config.ini")
+        
+        # Load configuration
+        cfg = load_config(config_path)
+        
+        # Create firewall instance
+        fw = SophosFirewall(
+            user_name=cfg["user_name"],
+            password=cfg["password"],
+            firewall_ip=cfg["firewall_ip"],
+            port=cfg["port"],
+            certificate_verify=cfg["certificate_verify"],
+            timeout=cfg["timeout"],
+        )
+        
+        print("✅ Connected to firewall")
+
+        # Example 1: List existing hosts
+        print("\n1️⃣  LISTING EXISTING HOSTS")
+        print("=" * 30)
+
+        list_hosts(fw, "IPHost")
+
+        # Example 2: Create test hosts
+        print("\n2️⃣  CREATING TEST HOSTS")
+        print("=" * 25)
+
+        test_hosts = [
+            {"name": "TEST_HOST_01", "ip": "192.168.100.10"},
+            {"name": "TEST_HOST_02", "ip": "192.168.100.11"},
+            {"name": "TEST_NETWORK_01", "network": "192.168.200.0/24"},
+            {"name": "TEST_FQDN_01", "fqdn": "test.example.com"},
+        ]
+
+        created_hosts = []
+
+        for host in test_hosts:
+            if "ip" in host:
+                if create_ip_host(fw, host["name"], host["ip"], "Test IP host"):
+                    created_hosts.append(host["name"])
+            elif "network" in host:
+                if create_network_host(fw, host["name"], host["network"], "Test network"):
+                    created_hosts.append(host["name"])
+            elif "fqdn" in host:
+                if create_fqdn_host(fw, host["name"], host["fqdn"], "Test FQDN host"):
+                    created_hosts.append(host["name"])
+
+        print(f"\n✅ Created {len(created_hosts)} test hosts")
+
+        # Example 3: Update host description
+        print("\n3️⃣  UPDATING HOST DESCRIPTIONS")
+        print("=" * 30)
+
+        if created_hosts:
+            update_host_description(fw, created_hosts[0], "Updated description - Modified via API")
+
+        # Example 4: List hosts again
+        print("\n4️⃣  LISTING HOSTS AGAIN")
+        print("=" * 25)
+        list_hosts(fw, "IPHost")
+
+        # Example 5: Cleanup
+        print("\n5️⃣  CLEANUP - DELETE TEST HOSTS")
+        print("=" * 35)
+
+        cleanup_choice = input("Delete created test hosts? (y/n): ").lower().strip()
+        if cleanup_choice == "y" and created_hosts:
+            for host_name in created_hosts:
+                # Determine host type
+                if "NETWORK" in host_name:
+                    delete_host(fw, host_name, "IPHost")
+                elif "FQDN" in host_name:
+                    delete_host(fw, host_name, "FQDNHost")
+                else:
+                    delete_host(fw, host_name, "IPHost")
+            print(f"\n✅ Deleted {len(created_hosts)} test hosts")
+        else:
+            print(f"⏭️  Keeping test hosts: {', '.join(created_hosts)}")
+
+        print("\n✅ Host management example completed!")
+            print("✅ Connected to firewall")
 
             # Example 1: List existing hosts
             print("\n1️⃣  LISTING EXISTING HOSTS")
@@ -211,14 +286,8 @@ def main() -> int:
                 ip_response = fw.read("IPHost")
                 fqdn_response = fw.read("FQDNHost")
 
-                ip_hosts_data = ip_response.get("data", []) if ip_response else []
-                fqdn_hosts_data = fqdn_response.get("data", []) if fqdn_response else []
-
-                # Ensure data is in list format
-                if not isinstance(ip_hosts_data, list):
-                    ip_hosts_data = [ip_hosts_data] if ip_hosts_data else []
-                if not isinstance(fqdn_hosts_data, list):
-                    fqdn_hosts_data = [fqdn_hosts_data] if fqdn_hosts_data else []
+                ip_hosts_data = ip_response.data
+                fqdn_hosts_data = fqdn_response.data
 
                 test_ip_hosts = [
                     host for host in ip_hosts_data if isinstance(host, dict) and "TEST" in host.get("Name", "")

@@ -7,22 +7,28 @@ including creating multiple objects at once, batch updates, and
 bulk deletions with proper error handling.
 """
 
-import os
 import sys
 import time
+from configparser import ConfigParser
 from pathlib import Path
 from typing import Any, Dict, List
 
-# Add the src directory to the path so we can import the package
-project_root = Path(__file__).parent.parent.parent  # examples/scripts -> project root
-sys.path.insert(0, str(project_root))
+from firewall_api import SophosFirewall
 
-from firewall_api import SophosFirewall  # noqa: E402
 
-# Configuration
-FIREWALL_HOST = os.getenv("SOPHOS_HOST", "172.16.17.30")
-USERNAME = os.getenv("SOPHOS_USERNAME", "admin")
-PASSWORD = os.getenv("SOPHOS_PASSWORD", "Sophos1985")
+def load_config(config_path: str) -> dict:
+    """Load firewall configuration from ini file."""
+    config = ConfigParser(interpolation=None)
+    config.read(config_path)
+
+    return {
+        "user_name": config.get("Firewall", "user_name"),
+        "password": config.get("Firewall", "password"),
+        "firewall_ip": config.get("Firewall", "firewall_ip"),
+        "port": config.getint("Firewall", "port"),
+        "certificate_verify": config.getboolean("Firewall", "certificate_verify"),
+        "timeout": config.getfloat("Firewall", "timeout"),
+    }
 
 
 def batch_create_hosts(fw: SophosFirewall, host_list: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -64,12 +70,12 @@ def batch_update_descriptions(fw: SophosFirewall, host_names: List[str], new_des
 
             # Get current host data
             response = fw.read("IPHost", host_name, "=")
-            if not response.get("data"):
+            if not response.data:
                 results["failed"].append({"name": host_name, "error": "Host not found"})
                 print(" ❌ Not found")
                 continue
 
-            hosts = response["data"]
+            hosts = response.data
 
             host = hosts[0]
             current_desc = host.get("Description", "")
@@ -155,98 +161,108 @@ def main() -> int:
     print("🔄 Sophos Firewall - Batch Operations Example")
     print("=" * 50)
 
-    if os.getenv("SOPHOS_PASSWORD") is None:
-        print("⚠️  Please set your firewall credentials first via environment variables!")
-        return 1
-
     try:
-        with SophosFirewall(
-            firewall_ip=FIREWALL_HOST, user_name=USERNAME, password=PASSWORD, certificate_verify=False
-        ) as fw:
-            print(f"✅ Connected to firewall: {FIREWALL_HOST}")
+        # Get config path relative to this script
+        script_dir = Path(__file__).parent
+        config_path = str(script_dir / "../../.credentials/config.ini")
 
-            # Example 1: Generate test data
-            print("\n1️⃣  GENERATING TEST DATA")
-            print("=" * 30)
+        # Load configuration
+        cfg = load_config(config_path)
 
-            host_count = 15
-            test_hosts = generate_test_hosts(host_count)
+        # Create firewall instance
+        fw = SophosFirewall(
+            user_name=cfg["user_name"],
+            password=cfg["password"],
+            firewall_ip=cfg["firewall_ip"],
+            port=cfg["port"],
+            certificate_verify=cfg["certificate_verify"],
+            timeout=cfg["timeout"],
+        )
 
-            print(f"📝 Generated {len(test_hosts)} test hosts")
-            print("   Sample hosts:")
-            for host in test_hosts[:3]:
-                print(f"      • {host['Name']} ({host['IPAddress']})")
-            print(f"      ... and {len(test_hosts) - 3} more")
+        print("✅ Connected to firewall")
 
-            # Example 2: Batch create hosts
-            print("\n2️⃣  BATCH CREATE OPERATIONS")
-            print("=" * 35)
+        # Example 1: Generate test data
+        print("\n1️⃣  GENERATING TEST DATA")
+        print("=" * 30)
 
-            create_results = batch_create_hosts(fw, test_hosts)
-            print_batch_results("Create", create_results)
+        host_count = 15
+        test_hosts = generate_test_hosts(host_count)
 
-            if not create_results["success"]:
-                print("❌ No hosts were created successfully. Skipping remaining operations.")
-                return 1
+        print(f"📝 Generated {len(test_hosts)} test hosts")
+        print("   Sample hosts:")
+        for host in test_hosts[:3]:
+            print(f"      • {host['Name']} ({host['IPAddress']})")
+        print(f"      ... and {len(test_hosts) - 3} more")
 
-            # Example 3: Batch update descriptions
-            print("\n3️⃣  BATCH UPDATE OPERATIONS")
-            print("=" * 35)
+        # Example 2: Batch create hosts
+        print("\n2️⃣  BATCH CREATE OPERATIONS")
+        print("=" * 35)
 
-            # Update only successfully created hosts
-            hosts_to_update = create_results["success"][:10]  # Update first 10
-            update_results = batch_update_descriptions(fw, hosts_to_update, "[BATCH_UPDATED]")
-            print_batch_results("Update", update_results)
+        create_results = batch_create_hosts(fw, test_hosts)
+        print_batch_results("Create", create_results)
 
-            # Example 4: Show some statistics
-            print("\n4️⃣  BATCH STATISTICS")
-            print("=" * 25)
+        if not create_results["success"]:
+            print("❌ No hosts were created successfully. Skipping remaining operations.")
+            return 1
 
-            try:
-                # Count total IP hosts
-                response = fw.read("IPHost")
-                all_hosts_data = response.get("data", []) if response else []
-                total_hosts = len(all_hosts_data) if all_hosts_data else 0
+        # Example 3: Batch update descriptions
+        print("\n3️⃣  BATCH UPDATE OPERATIONS")
+        print("=" * 35)
 
-                # Count our test hosts
-                test_host_count = sum(1 for host in all_hosts_data if "BATCH_TEST" in host.get("Name", ""))
+        # Update only successfully created hosts
+        hosts_to_update = create_results["success"][:10]  # Update first 10
+        update_results = batch_update_descriptions(fw, hosts_to_update, "[BATCH_UPDATED]")
+        print_batch_results("Update", update_results)
 
-                print(f"📊 Total IP hosts in firewall: {total_hosts}")
-                print(f"📊 Our test hosts: {test_host_count}")
-                print(f"📊 Success rate for creates: {len(create_results['success'])} / {len(test_hosts)}")
-                print(f"📊 Success rate for updates: {len(update_results['success'])} / {len(hosts_to_update)}")
+        # Example 4: Show some statistics
+        print("\n4️⃣  BATCH STATISTICS")
+        print("=" * 25)
 
-            except Exception as e:  # noqa
-                print(f"❌ Failed to get statistics: {e}")
+        try:
+            # Count total IP hosts
+            response = fw.read("IPHost")
+            all_hosts_data = response.data
+            total_hosts = len(all_hosts_data)
 
-            # Example 5: Cleanup with confirmation
-            print("\n5️⃣  CLEANUP OPERATIONS")
-            print("=" * 28)
+            # Count our test hosts
+            test_host_count = sum(1 for host in all_hosts_data if "BATCH_TEST" in host.get("Name", ""))
 
-            cleanup = input("Delete all created test hosts? (y/n): ").lower().strip()
-            if cleanup == "y":
-                # Delete all successfully created hosts
-                delete_results = batch_delete_hosts(fw, create_results["success"])
-                print_batch_results("Delete", delete_results)
-            else:
-                print("⏭️  Skipping cleanup")
-                print(
-                    f"Created hosts: {', '.join(create_results['success'][:5])}"
-                    + (
-                        f" ... and {len(create_results['success']) - 5} more"
-                        if len(create_results["success"]) > 5
-                        else ""
-                    )
+            print(f"📊 Total IP hosts in firewall: {total_hosts}")
+            print(f"📊 Our test hosts: {test_host_count}")
+            print(f"📊 Success rate for creates: {len(create_results['success'])} / {len(test_hosts)}")
+            print(f"📊 Success rate for updates: {len(update_results['success'])} / {len(hosts_to_update)}")
+
+        except Exception as e:  # noqa
+            print(f"❌ Failed to get statistics: {e}")
+
+        # Example 5: Cleanup with confirmation
+        print("\n5️⃣  CLEANUP OPERATIONS")
+        print("=" * 28)
+
+        cleanup = input("Delete all created test hosts? (y/n): ").lower().strip()
+        if cleanup == "y":
+            # Delete all successfully created hosts
+            delete_results = batch_delete_hosts(fw, create_results["success"])
+            print_batch_results("Delete", delete_results)
+        else:
+            print("⏭️  Skipping cleanup")
+            print(
+                f"Created hosts: {', '.join(create_results['success'][:5])}"
+                + (
+                    f" ... and {len(create_results['success']) - 5} more"
+                    if len(create_results["success"]) > 5
+                    else ""
                 )
+            )
 
-            # Final summary
-            print("\n📋 BATCH OPERATIONS SUMMARY")
-            print("=" * 35)
-            print(f"   🏭 Hosts processed: {len(test_hosts)}")
-            print(f"   ✅ Successfully created: {len(create_results['success'])}")
-            print(f"   🔄 Successfully updated: {len(update_results['success'])}")
-            if cleanup == "y":
-                print(f"   🗑️  Successfully deleted: {len(delete_results['success'])}")
+        # Final summary
+        print("\n📋 BATCH OPERATIONS SUMMARY")
+        print("=" * 35)
+        print(f"   🏭 Hosts processed: {len(test_hosts)}")
+        print(f"   ✅ Successfully created: {len(create_results['success'])}")
+        print(f"   🔄 Successfully updated: {len(update_results['success'])}")
+        if cleanup == "y":
+            print(f"   🗑️  Successfully deleted: {len(delete_results['success'])}")
 
     except Exception as e:  # noqa
         print(f"\n❌ Error: {e}")

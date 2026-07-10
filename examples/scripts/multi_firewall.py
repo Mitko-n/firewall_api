@@ -6,16 +6,26 @@ This script demonstrates how to use the FirewallManager class to manage
 multiple Sophos Firewalls simultaneously using the correct class-based API.
 """
 
-import os
 import sys
+from configparser import ConfigParser
 from pathlib import Path
-from typing import Any, Dict, List
 
-# Add the src directory to the path so we can import the package
-project_root = Path(__file__).parent.parent.parent  # examples/scripts -> project root
-sys.path.insert(0, str(project_root))
+from firewall_api import SophosFirewall, SophosFirewallManager
 
-from firewall_api import SophosFirewallManager  # noqa: E402
+
+def load_config(config_path: str, section: str = "Firewall") -> dict:
+    """Load firewall configuration from ini file."""
+    config = ConfigParser(interpolation=None)
+    config.read(config_path)
+
+    return {
+        "user_name": config.get(section, "user_name"),
+        "password": config.get(section, "password"),
+        "firewall_ip": config.get(section, "firewall_ip"),
+        "port": config.getint(section, "port"),
+        "certificate_verify": config.getboolean(section, "certificate_verify"),
+        "timeout": config.getfloat(section, "timeout"),
+    }
 
 
 def main() -> int:
@@ -23,51 +33,53 @@ def main() -> int:
     print("🔥 Sophos Firewall - Multi-Firewall Management Example")
     print("=" * 60)
 
-    # Configuration for multiple firewalls
-    firewalls_config: List[Dict[str, Any]] = [
-        {
-            "name": "HQ-Firewall",
-            "firewall_ip": os.getenv("SOPHOS_HOST_1", "172.16.17.30"),
-            "user_name": os.getenv("SOPHOS_USERNAME_1", "admin"),
-            "password": os.getenv("SOPHOS_PASSWORD_1", "Sophos1985"),
-            "certificate_verify": False,
-        },
-        {
-            "name": "Branch-Firewall",
-            "firewall_ip": os.getenv("SOPHOS_HOST_2", "172.16.17.10"),
-            "user_name": os.getenv("SOPHOS_USERNAME_2", "admin"),
-            "password": os.getenv("SOPHOS_PASSWORD_2", "Sophos1985"),
-            "certificate_verify": False,
-        },
-    ]
-
-    # Check if credentials are configured via environment variables
-    if any(os.getenv(var) is None for var in ("SOPHOS_PASSWORD_1", "SOPHOS_PASSWORD_2")):
-        print("⚠️  Please configure your firewall credentials via environment variables!")
-        print("\nSet environment variables:")
-        print("  SOPHOS_HOST_1, SOPHOS_USERNAME_1, SOPHOS_PASSWORD_1")
-        print("  SOPHOS_HOST_2, SOPHOS_USERNAME_2, SOPHOS_PASSWORD_2")
-        return 1
-
     try:
-        print("🔥 Initializing FirewallManager...")
+        # Get config path relative to this script
+        script_dir = Path(__file__).parent
+        config_path = str(script_dir / "../../.credentials/config.ini")
+
+        # Load first firewall
+        cfg1 = load_config(config_path, "Firewall1")
+        fw1 = SophosFirewall(
+            user_name=cfg1["user_name"],
+            password=cfg1["password"],
+            firewall_ip=cfg1["firewall_ip"],
+            port=cfg1["port"],
+            certificate_verify=cfg1["certificate_verify"],
+            timeout=cfg1["timeout"],
+        )
+
+        # Load second firewall
+        cfg2 = load_config(config_path, "Firewall2")
+        fw2 = SophosFirewall(
+            user_name=cfg2["user_name"],
+            password=cfg2["password"],
+            firewall_ip=cfg2["firewall_ip"],
+            port=cfg2["port"],
+            certificate_verify=cfg2["certificate_verify"],
+            timeout=cfg2["timeout"],
+        )
+
+        print("✅ Initialized FirewallManager...")
 
         # Add firewalls to manager
         print("\n1️⃣  ADDING FIREWALLS TO MANAGER")
         print("=" * 40)
+
+        firewalls_config = [
+            {"name": "HQ-Firewall", "instance": fw1},
+            {"name": "Branch-Firewall", "instance": fw2},
+        ]
 
         connected_firewalls = []
         for fw_config in firewalls_config:
             try:
                 SophosFirewallManager.add(
                     name=fw_config["name"],
-                    firewall_ip=fw_config["firewall_ip"],
-                    user_name=fw_config["user_name"],
-                    password=fw_config["password"],
-                    certificate_verify=fw_config["certificate_verify"],
+                    firewall=fw_config["instance"],
                 )
                 connected_firewalls.append(fw_config["name"])
-                print(f"✅ Added {fw_config['name']} ({fw_config['firewall_ip']})")
+                print(f"✅ Added {fw_config['name']}")
             except ValueError as e:
                 print(f"❌ Failed to add {fw_config['name']}: {e}")
 
