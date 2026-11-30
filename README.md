@@ -25,24 +25,25 @@ firewall_api/
 │   ├── __init__.py        # Package initialization and exports
 │   ├── client.py          # Main SophosFirewall class
 │   ├── manager.py         # Multi-firewall management
-│   └── logging.py         # Logging configuration
+│   └── sample_files/      # Sample XML request/response files
 │
 ├── examples/              # Usage examples
 │   ├── scripts/           # Python example scripts
+│   │   ├── initialization.py
 │   │   ├── basic_connection.py
 │   │   ├── batch_operations.py
 │   │   ├── firewall_rules.py
 │   │   ├── host_management.py
 │   │   └── multi_firewall.py
 │   └── notebooks/         # Jupyter notebooks (see `examples/notebooks/`)
-│       ├── 00_read_entity.ipynb
-│       ├── 01_basic_crud_operations.ipynb
-│       ├── 02_advanced_entity_management.ipynb
+│       ├── read_entity.ipynb
+│       ├── basic_crud_operations.ipynb
+│       ├── advanced_entity_management.ipynb
 │       └── ...
 │
 ├── docs/                  # Documentation and guides
+├── config.ini.example     # Example firewall configuration template
 ├── pyproject.toml         # Project configuration and dependencies
-├── mkdocs.yml             # Documentation configuration
 ├── LICENSE                # License file
 └── README.md              # Project overview (this file)
 ```
@@ -54,7 +55,7 @@ Install dependencies:
 pip install -e .
 
 # Or install from PyPI (when available)
-pip install firewall_api
+pip install firewall-api
 ```
 For Jupyter notebook support:
 ```bash
@@ -62,13 +63,16 @@ pip install jupyter pandas
 ```
 
 ## ⚙️ Configuration
-Create a `.credentials/config.ini` file to store firewall connection details. See `docs/` for a template and parameter descriptions. **Never commit credentials to version control.**
+Copy `config.ini.example` to `.credentials/config.ini` and fill in your firewall connection details. **Never commit credentials to version control.**
 
 ## 💡 Usage Example
-See the notebooks in the `examples/notebooks/` folder for usage examples. Import the SDK in your Python code as follows:
+See the notebooks in the `examples/notebooks/` folder for usage examples. Import and initialize the SDK as follows:
 ```python
-from firewall_api import SophosFirewall, SophosFirewallManager, EQ, NOT, LIKE
-# ...
+from firewall_api import SophosFirewall
+
+config = "../../.credentials/config.ini"
+firewall = SophosFirewall(config_path=config, config_section="Firewall")
+print(firewall.read("Login"))
 ```
 
 ## 🔧 CRUD Method Explanation
@@ -185,31 +189,36 @@ when present.
 
 ## 📚 Learning Resources
 Comprehensive Jupyter notebooks are provided for learning and demonstration:
-- 00_read_entity.ipynb: Basic entity reading operations
-- 01_basic_crud_operations.ipynb: Beginner CRUD operations
-- 02_advanced_entity_management.ipynb: Advanced configuration
-- 03_multi_firewall_management.ipynb: Multi-firewall management
-- 04_firewall_rule_configuration.ipynb: Firewall rule setup
-- 05_firewall_rule_advanced.ipynb: Advanced firewall rules
-- 06_getting_started_tutorial.ipynb: Complete getting started guide
-- 10_test_key_level_crud.ipynb: Key-level CRUD testing
+- `read_entity.ipynb`: Basic entity reading operations
+- `basic_crud_operations.ipynb`: Beginner CRUD operations
+- `advanced_entity_management.ipynb`: Advanced configuration
+- `multi_firewall_management.ipynb`: Multi-firewall management
+- `firewall_rule_configuration.ipynb`: Firewall rule setup
+- `firewall_rule_advanced.ipynb`: Advanced firewall rules
+- `getting_started_tutorial.ipynb`: Complete getting started guide
+- `error_handling_patterns.ipynb`: Error handling patterns and response inspection
+- `basic_crud_demo.ipynb`: Streamlined `FirewallApiResponse` CRUD demo
+- `key_level_crud.ipynb`: Key-level CRUD testing
+- `client_initialization.ipynb`: Context-managed client initialization
 
 **Recommended learning sequence:**
-1. 06_getting_started_tutorial.ipynb (start here)
-2. 00_read_entity.ipynb
-3. 01_basic_crud_operations.ipynb
-4. 02_advanced_entity_management.ipynb
-5. 04_firewall_rule_configuration.ipynb
-6. 05_firewall_rule_advanced.ipynb
-7. 03_multi_firewall_management.ipynb
-8. 10_test_key_level_crud.ipynb
+1. `getting_started_tutorial.ipynb` (start here)
+2. `client_initialization.ipynb`
+3. `read_entity.ipynb`
+4. `basic_crud_operations.ipynb`
+5. `advanced_entity_management.ipynb`
+6. `firewall_rule_configuration.ipynb`
+7. `firewall_rule_advanced.ipynb`
+8. `multi_firewall_management.ipynb`
+9. `error_handling_patterns.ipynb`
+10. `basic_crud_demo.ipynb`
+11. `key_level_crud.ipynb`
 
-- Additional resources:
-- demo_helper.ipynb: Shared helper utilities for notebook demos
-- examples/scripts/: Python script examples
+Additional resources:
+- `examples/scripts/`: Python script examples
 
 ## 🏷️ Entity Types
-For available entity types see `examples/notebooks/entity_type.txt` or `examples/notebooks/firewall_entities.csv`.
+For available entity types see `examples/notebooks/entity_types.txt` or `examples/notebooks/firewall_entities.csv`.
 
 ## ⚠️ Disclaimer
 **IMPORTANT:** This library is provided "as-is" without warranty of any kind. Users are solely responsible for:

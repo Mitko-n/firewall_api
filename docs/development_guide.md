@@ -76,22 +76,31 @@
 #### VS Code Settings (`.vscode/settings.json`)
 ```json
 {
-    "python.defaultInterpreterPath": "./venv/bin/python",
-    "python.formatting.provider": "black",
-    "python.linting.enabled": true,
-    "python.linting.flake8Enabled": true,
-    "python.linting.mypyEnabled": true,
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.formatOnSave": true,
-    "files.exclude": {
-        "**/__pycache__": true,
-        "**/*.pyc": true,
-        ".mypy_cache": true
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
     }
+  },
+  "ruff.configuration": "${workspaceFolder}/pyproject.toml",
+  "python.languageServer": "Pylance",
+  "python.analysis.typeCheckingMode": "basic",
+  "python.analysis.diagnosticSeverityOverrides": {
+    "reportUnusedImport": "none",
+    "reportUnusedVariable": "none"
+  },
+  "notebook.markup.fontSize": 12,
+  "notebook.defaultFormatter": "charliermarsh.ruff",
+  "notebook.formatOnSave.enabled": true,
+  "jupyter.notebookFileRoot": "${fileDirname}",
+  "editor.rulers": [150]
 }
 ```
 
 #### PyCharm Configuration
-- Enable Black formatter in Tools ? External Tools
+- Enable Black formatter in Tools -> External Tools
 - Enable mypy type checking
 - Set up flake8 as external linter
 
@@ -109,7 +118,6 @@ firewall_api/
 │   └── notebooks/          # Jupyter notebooks
 ├── docs/                   # Documentation
 ├── pyproject.toml          # Project configuration and dependencies
-├── mkdocs.yml              # Documentation configuration
 ├── LICENSE                 # License file
 ├── README.md               # Project overview
 └── .credentials/           # Credentials directory (not in version control)
@@ -330,7 +338,7 @@ return FirewallApiResponse(status=response_code, message=api_message, data=[])
 ### Python Style Guide
 
 #### 1. PEP 8 Compliance
-- Line length: 100 characters (configured in setup.cfg)
+- Line length: 150 characters (configured in `pyproject.toml`)
 - Use 4 spaces for indentation
 - Two blank lines before class definitions
 - One blank line before method definitions
@@ -338,7 +346,7 @@ return FirewallApiResponse(status=response_code, message=api_message, data=[])
 #### 2. Naming Conventions
 ```python
 # Classes: PascalCase
-class FirewallManager:
+class SophosFirewallManager:
     pass
 
 # Functions and variables: snake_case
@@ -421,7 +429,7 @@ extend-exclude = '''
 ```toml
 [tool.isort]
 profile = "black"
-line_length = 100
+line_length = 150
 multi_line_output = 3
 include_trailing_comma = true
 force_grid_wrap = 0
@@ -429,21 +437,15 @@ use_parentheses = true
 ensure_newline_before_comments = true
 ```
 
-#### 3. flake8 Configuration (setup.cfg)
-```ini
-[flake8]
-max-line-length = 100
-extend-ignore = 
-    E203,  # whitespace before ':'
-    W503,  # line break before binary operator
-exclude = 
-    .git,
-    __pycache__,
-    build,
-    dist,
-    *.egg-info,
-    .venv,
-    .tox
+#### 3. Ruff Configuration (`pyproject.toml`)
+```toml
+[tool.ruff]
+target-version = "py311"
+line-length = 150
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "S", "BLE", "COM", "C4", "G", "PIE", "T20", "SIM", "TID"]
+ignore = ["E501", "S101", "COM812"]
 ```
 
 ### Pre-commit Configuration
@@ -542,7 +544,7 @@ twine check dist/*
 twine upload --repository testpypi dist/*
 
 # Test installation from TestPyPI
-pip install --index-url https://test.pypi.org/simple/ firewall_api
+pip install --index-url https://test.pypi.org/simple/ firewall-api
 
 # Upload to PyPI (production)
 twine upload dist/*
@@ -830,7 +832,7 @@ def bulk_create_optimized(fw, entity_type, entities_data, batch_size=50):
 from functools import lru_cache
 import time
 
-class CachedFirewall(Firewall):
+class CachedFirewall(SophosFirewall):
     """Firewall with response caching."""
     
     def __init__(self, *args, **kwargs):
@@ -861,29 +863,14 @@ class CachedFirewall(Firewall):
 ### 1. Credential Management
 
 ```python
-# ? GOOD: Use environment variables
-import os
+# GOOD: Use configuration files (not in version control)
+from firewall_api import SophosFirewall
 
-fw = SophosFirewall(
-    user_name=os.getenv("SOPHOS_USERNAME"),
-    password=os.getenv("SOPHOS_PASSWORD"),
-    firewall_ip=os.getenv("SOPHOS_HOST")
-)
+config = "../../.credentials/config.ini"
+firewall = SophosFirewall(config_path=config, config_section="Firewall")
 
-# ? GOOD: Use configuration files (not in version control)
-import configparser
-
-config = configparser.ConfigParser()
-config.read('.credentials/config.ini')
-
-fw = SophosFirewall(
-    user_name=config['firewall']['username'],
-    password=config['firewall']['password'],
-    firewall_ip=config['firewall']['host']
-)
-
-# ? BAD: Hardcoded credentials
-fw = SophosFirewall(user_name="admin", password="hardcoded_password", firewall_ip="192.168.1.1")
+# BAD: Hardcoded credentials
+firewall = SophosFirewall(user_name="admin", password="hardcoded_password", firewall_ip="192.168.1.1")
 ```
 
 ### 2. Input Validation

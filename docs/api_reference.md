@@ -1,4 +1,4 @@
-# API Reference - firewall Library
+# API Reference - firewall_api Library
 
 **Version**: 0.3.1  
 **Author**: Dimitar Nikolov (mitko.nikolov@integrity360.com)
@@ -6,9 +6,8 @@
 ## Table of Contents
 
 - [Core Classes](#core-classes)
-  - [SophosFirewall](#firewall_api-class)
-  - [SophosFirewallManager](#firewallapimanager-class)
-- [Logging Module](#logging-module)
+  - [SophosFirewall](#sophosfirewall-class)
+  - [SophosFirewallManager](#sophosfirewallmanager-class)
 - [Constants and Enums](#constants-and-enums)
 - [Exception Classes](#exception-classes)
 - [Type Definitions](#type-definitions)
@@ -567,6 +566,12 @@ class _SettingsMode(Enum):
 
 ## Exception Classes
 
+When `raise_on_error=True` is enabled on `SophosFirewall`, operations raise standard Python built-in exceptions based on the failure category:
+
+- `ValueError`: Invalid constructor arguments, missing required entity `Name`, XML parsing errors, or `4xx` validation/bad-request responses.
+- `KeyError`: Entity or resource not found (`404`).
+- `RuntimeError`: Authentication failures (`401`/`403`), closed connections, HTTP/network transport errors, or `5xx`/other API errors.
+
 ## Type Definitions
 
 ### Common Type Aliases
@@ -587,17 +592,19 @@ FilterCriteria = str  # One of: EQ, NOT, LIKE
 
 ### Response Structure
 
-All CRUD operations return an `FirewallApiResponse` dataclass:
+All CRUD operations return a `FirewallApiResponse` dataclass:
 
 ```python
 from dataclasses import dataclass
-from typing import List, Any
+from typing import Any, List, Optional
 
 @dataclass
 class FirewallApiResponse:
-    status: int          # HTTP status code (200, 216, 400, 404, 500, etc.)
-    message: str         # Human-readable status message  
-    data: List[Any]      # List of entity data dictionaries
+    status: int                                  # HTTP/API status code (200, 216, 400, 404, 500, etc.)
+    message: str                                 # Human-readable status message
+    data: List[Any]                              # List of entity data dictionaries
+    transaction_id: Optional[str] = None         # Optional firewall API transaction ID
+    invalid_params: Optional[List[str]] = None   # Optional list of invalid parameter names
 ```
 
 **Access response as object attributes:**

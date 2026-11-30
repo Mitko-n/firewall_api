@@ -65,7 +65,7 @@ __all__ = [
 
 def _get_version() -> str:
     # Call the discovered version function (or fallback) and return its value.
-    return _pkg_version("firewall_api")
+    return _pkg_version("firewall-api")
 
 
 __version__ = _get_version()

@@ -68,8 +68,6 @@ warnings.filterwarnings("ignore", category=SyntaxWarning, message=".*invalid esc
 warnings.filterwarnings("always", category=UserWarning)
 
 
-
-
 def _showwarning(
     message: Union[Warning, str],
     category: type[Warning],
@@ -287,7 +285,7 @@ class SophosFirewall:
             entity_data = [
                 {k: v for k, v in item.items() if k not in ("@transactionid", "transactionid")} for item in entity_data
             ]
-            
+
             # Special handling for Login authentication responses
             if entity == "Login" and entity_data and isinstance(entity_data[0], dict):
                 auth_status = entity_data[0].get("status")
@@ -307,7 +305,7 @@ class SophosFirewall:
                         transaction_id=transaction_id,
                         invalid_params=invalid_params
                     )
-            
+
             # Check for 'No. of records Zero.'
             if (
                 isinstance(entity_data, list)

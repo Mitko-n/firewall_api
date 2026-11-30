@@ -26,19 +26,20 @@ firewall_api/
 │   ├── __init__.py             # Package initialization and exports
 │   ├── client.py               # Main SophosFirewall class
 │   ├── manager.py              # Multi-firewall management
-│   └── logging.py              # Logging configuration
+│   └── sample_files/           # Sample XML request/response files
 │
 ├── examples/                   # Usage examples
 │   ├── scripts/                # Python example scripts
+│   │   ├── initialization.py
 │   │   ├── basic_connection.py
 │   │   ├── batch_operations.py
 │   │   ├── firewall_rules.py
 │   │   ├── host_management.py
 │   │   └── multi_firewall.py
 │   └── notebooks/              # Jupyter notebooks
-│       ├── 00_read_entity.ipynb
-│       ├── 01_basic_crud_operations.ipynb
-│       ├── 02_advanced_entity_management.ipynb
+│       ├── read_entity.ipynb
+│       ├── basic_crud_operations.ipynb
+│       ├── advanced_entity_management.ipynb
 │       └── ...
 │
 ├── docs/                       # Documentation sources
@@ -109,7 +110,7 @@ pip install jupyter pandas matplotlib
 ### Using pip (when published)
 
 ```bash
-pip install firewall_api
+pip install firewall-api
 ```
 
 ## Quick Start Guide
@@ -621,25 +622,10 @@ if __name__ == "__main__":
 
 ### Code Style Guidelines
 
-- **Python Style**: Follow PEP 8 with line length of 100 characters
+- **Python Style**: Follow PEP 8 with line length of 150 characters
 - **Docstring Style**: Google style docstrings
 - **Type Hints**: Use type hints for all public methods
 - **Error Handling**: Prefer explicit error handling over silent failures
-
-### Documentation Generation
-
-The project uses MkDocs for documentation:
-
-```bash
-# Install MkDocs
-pip install mkdocs mkdocs-material
-
-# Serve documentation locally
-mkdocs serve
-
-# Build documentation
-mkdocs build
-```
 
 ### Release Process
 

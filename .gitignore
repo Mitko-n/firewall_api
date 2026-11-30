@@ -83,9 +83,11 @@ config.ini
 *.ini
 *.conf
 
-# Allow template files but not actual config files
+# Allow template/example files but not actual config files
 !config.ini.template
 !**/config.ini.template
+!config.ini.example
+!**/config.ini.example
 
 # Backup files
 *.bak

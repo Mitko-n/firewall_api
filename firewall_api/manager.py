@@ -27,21 +27,21 @@ class SophosFirewallManager:
     Useful for multi-site deployments and configuration synchronization.
 
     Example:
-        FirewallManager.add(
+        SophosFirewallManager.add(
             "fw1",
             user_name="admin",
             password="pass",
             firewall_ip="10.0.0.1",
         )
-        FirewallManager.add(
+        SophosFirewallManager.add(
             "fw2",
             user_name="admin",
             password="pass",
             firewall_ip="10.0.0.2",
         )
 
-        fw = FirewallManager.get("fw1")
-        response = fw.read("IPHost")
+        firewall = SophosFirewallManager.get("fw1")
+        response = firewall.read("IPHost")
     """
 
     _firewalls: Dict[str, SophosFirewall] = {}
@@ -60,7 +60,7 @@ class SophosFirewallManager:
         config_section: Optional[str] = None,
         raise_on_error: bool = False,
     ) -> SophosFirewall:
-        fw = SophosFirewall(
+        firewall = SophosFirewall(
             user_name=user_name,
             password=password,
             firewall_ip=firewall_ip,
@@ -71,8 +71,8 @@ class SophosFirewallManager:
             config_section=config_section,
             raise_on_error=raise_on_error,
         )
-        cls._firewalls[name] = fw
-        return fw
+        cls._firewalls[name] = firewall
+        return firewall
 
     @classmethod
     def get(cls, name: Optional[str]) -> SophosFirewall:
@@ -87,9 +87,9 @@ class SophosFirewallManager:
         if name in cls._firewalls:
             # Close the firewall session before removing it
             try:
-                fw = cls._firewalls[name]
+                firewall = cls._firewalls[name]
                 with contextlib.suppress(Exception):
-                    fw.close()
+                    firewall.close()
             finally:
                 del cls._firewalls[name]
 

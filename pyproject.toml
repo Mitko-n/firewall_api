@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sophos-firewall-crud-api"
+name = "firewall-api"
 version = "0.3.1"
 description = "Comprehensive Python SDK for Sophos Firewall CRUD operations via XML API"
 readme = "README.md"
@@ -38,10 +38,9 @@ keywords = ["firewall", "api", "xml", "automation", "security", "networking"]
 
 [project.optional-dependencies]
 dev = [
-    "black>=23.0.0",
-    "isort>=5.12.0",
-    "flake8>=6.0.0",
-    "mypy>=1.0.0",
+    "ruff>=0.11.0",
+    "pyright>=1.1.0",
+    "pytest>=8.0.0",
 ]
 docs = [
     "mkdocs>=1.5.0",
@@ -60,7 +59,7 @@ Documentation = "https://github.com/Mitko-n/firewall_api.git"
 Repository = "https://github.com/Mitko-n/firewall_api.git"
 Issues = "https://github.com/Mitko-n/firewall_api.git/issues"
 
-# Package discovery for src layout
+# Package discovery
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["firewall_api*"]
@@ -69,47 +68,10 @@ exclude = ["tests*", "docs*", "examples*"]
 [tool.setuptools.package-data]
 # package data omitted: no shipped py.typed marker
 
-[tool.black]
-line-length = 150
-target-version = ['py311']
-include = '\.pyi?$'
-extend-exclude = '''
-/(
-  # directories
-  \.eggs
-  | \.git
-  | \.hg
-  | \.mypy_cache
-  | \.venv
-  | build
-  | dist
-)/
-'''
-
-[tool.isort]
-profile = "black"
-multi_line_output = 3
-line_length = 150
-known_first_party = ["firewall_api", "utils"]
-
-[tool.mypy]
-python_version = "3.11"
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = true
-disallow_incomplete_defs = true
-check_untyped_defs = true
-disallow_untyped_decorators = true
-no_implicit_optional = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-warn_no_return = true
-warn_unreachable = true
-strict_equality = true
-
-[[tool.mypy.overrides]]
-module = ["xmltodict", "xml.*"]
-ignore_missing_imports = true
+[tool.pyright]
+pythonVersion = "3.11"
+typeCheckingMode = "basic"
+include = ["firewall_api"]
 
 [tool.ruff]
 target-version = "py311"
@@ -119,7 +81,14 @@ line-length = 150
 select = ["E", "W", "F", "I", "N", "S", "BLE", "COM", "C4", "G", "PIE", "T20", "SIM", "TID"]
 ignore = ["E501", "S101", "COM812"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["firewall_api", "utils_api"]
+
 [tool.ruff.lint.per-file-ignores]
 "examples/*" = ["S101", "T201"]  # Allow asserts and print in examples
 "examples/notebooks/*" = ["S101", "T201"]  # Allow asserts and print in notebooks
-"scripts/*" = ["T201"]  # Allow print in scripts
+"examples/scripts/*" = ["S101", "T201"]  # Allow asserts and print in scripts
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

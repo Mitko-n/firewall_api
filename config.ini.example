@@ -1,0 +1,28 @@
+# Example Sophos Firewall API configuration.
+# Copy this file to .credentials/config.ini and replace with your own values.
+# Note: Do not wrap values in quotes or end lines with commas, and never commit real credentials.
+
+[Firewall]
+user_name = admin
+password = your_firewall_password
+firewall_ip = 192.0.2.10
+port = 4444
+certificate_verify = False
+timeout = 30
+
+# Additional profiles for multi-firewall examples (multi_firewall.py / multi_firewall_management.ipynb)
+[Firewall1]
+user_name = admin
+password = your_hq_firewall_password
+firewall_ip = 192.0.2.11
+port = 4444
+certificate_verify = False
+timeout = 30
+
+[Firewall2]
+user_name = admin
+password = your_branch_firewall_password
+firewall_ip = 192.0.2.12
+port = 4444
+certificate_verify = False
+timeout = 30

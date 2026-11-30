@@ -9,8 +9,6 @@ Welcome to the documentation hub for the **Sophos Firewall CRUD API** SDK. This 
 - **[CRUD Behavior Matrix](behavior_matrix.md)** — Detailed explanation of CRUD method behaviors
 - **[Examples & Use Cases](examples_and_use_cases.md)** — Real-world examples and best practices
 - **[Development Guide](development_guide.md)** — Development setup and contribution guidelines
-- **[Firewall Entities](firewall.md)** — Firewall entity documentation and specifications
-- **[Versioning](versioning.md)** — Version management and changelog information
 
 ## 🚀 Quick Links
 

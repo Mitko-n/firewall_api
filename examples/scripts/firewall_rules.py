@@ -9,36 +9,19 @@ Demonstrates firewall rule management operations:
 - Delete test rules
 
 Template Reference:
-Uses the proven pattern from 05_firewall_rule_advanced.ipynb
+Uses the proven pattern from firewall_rule_advanced.ipynb
 """
 
 import sys
-from configparser import ConfigParser
-from pathlib import Path
-
-from utils import print_data
+from typing import Any, List, Optional
 
 from firewall_api import SophosFirewall
+from utils_api import print_data
 
 
-def load_config(config_path: str) -> dict:
-    """Load firewall configuration from ini file."""
-    config = ConfigParser(interpolation=None)
-    config.read(config_path)
-
-    return {
-        "customer_name": config.get("Firewall", "customer_name"),
-        "user_name": config.get("Firewall", "user_name"),
-        "password": config.get("Firewall", "password"),
-        "firewall_ip": config.get("Firewall", "firewall_ip"),
-        "port": config.getint("Firewall", "port"),
-        "certificate_verify": config.getboolean("Firewall", "certificate_verify"),
-        "timeout": config.getfloat("Firewall", "timeout"),
-    }
-
-
-def create_allow_rule(fw: SophosFirewall, rule_name: str, source_network: str,
-                      dest_network: str, service: str) -> bool:
+def create_allow_rule(
+    firewall: SophosFirewall, rule_name: str, source_network: str, dest_network: str, service: str
+) -> bool:
     """Create an allow firewall rule."""
     rule_data = {
         "Name": rule_name,
@@ -58,16 +41,16 @@ def create_allow_rule(fw: SophosFirewall, rule_name: str, source_network: str,
     }
 
     try:
-        response = fw.create("FirewallRule", rule_data)
+        response = firewall.create("FirewallRule", rule_data)
         print(f"✅ Created allow rule: {rule_name}")
         print_data(response.data)
         return True
-    except (ConnectionError, ValueError, RuntimeError) as e:
-        print(f"❌ Failed to create rule {rule_name}: {e}")
+    except (ConnectionError, KeyError, OSError, RuntimeError, ValueError) as exc:
+        print(f"❌ Failed to create rule {rule_name}: {exc}")
         return False
 
 
-def create_deny_rule(fw: SophosFirewall, rule_name: str) -> bool:
+def create_deny_rule(firewall: SophosFirewall, rule_name: str) -> bool:
     """Create a simple deny firewall rule that drops all traffic."""
     rule_data = {
         "Name": rule_name,
@@ -84,21 +67,25 @@ def create_deny_rule(fw: SophosFirewall, rule_name: str) -> bool:
     }
 
     try:
-        response = fw.create("FirewallRule", rule_data)
+        response = firewall.create("FirewallRule", rule_data)
         print(f"✅ Created deny rule: {rule_name}")
         print_data(response.data)
         return True
-    except (ConnectionError, ValueError, RuntimeError) as e:
-        print(f"❌ Failed to create deny rule {rule_name}: {e}")
+    except (ConnectionError, KeyError, OSError, RuntimeError, ValueError) as exc:
+        print(f"❌ Failed to create deny rule {rule_name}: {exc}")
         return False
 
 
-def create_dnat_rule(fw: SophosFirewall, rule_name: str, source_network: str,
-                     port_notation: str) -> bool:
+def create_dnat_rule(
+    firewall: SophosFirewall, rule_name: str, source_network: str, port_notation: str
+) -> bool:
     """Create a DNAT (Destination NAT) firewall rule for RDP.
 
     Args:
-        port_notation: Port reference like "#Port2:1" or "#Port2:0"
+        firewall: Connected SophosFirewall instance.
+        rule_name: Name of the rule to create.
+        source_network: Allowed source network CIDR.
+        port_notation: Port reference like "#Port2:1" or "#Port2:0".
     """
     rule_data = {
         "Name": rule_name,
@@ -121,19 +108,19 @@ def create_dnat_rule(fw: SophosFirewall, rule_name: str, source_network: str,
     }
 
     try:
-        response = fw.create("FirewallRule", rule_data)
+        response = firewall.create("FirewallRule", rule_data)
         print(f"✅ Created DNAT rule: {rule_name}")
         print_data(response.data)
         return True
-    except (ConnectionError, ValueError, RuntimeError) as e:
-        print(f"❌ Failed to create DNAT rule {rule_name}: {e}")
+    except (ConnectionError, KeyError, OSError, RuntimeError, ValueError) as exc:
+        print(f"❌ Failed to create DNAT rule {rule_name}: {exc}")
         return False
 
 
-def list_rules(fw: SophosFirewall, limit: int = 10) -> list:
+def list_rules(firewall: SophosFirewall, limit: int = 10) -> List[Any]:
     """List firewall rules."""
     try:
-        response = fw.read("FirewallRule")
+        response = firewall.read("FirewallRule")
         rules = response.data
 
         if not rules:
@@ -149,12 +136,10 @@ def list_rules(fw: SophosFirewall, limit: int = 10) -> list:
             name = rule.get("Name", "N/A")[:29]
             status = rule.get("Status", "N/A")[:7]
 
-            # Try to get Action from NetworkPolicy
             action = "N/A"
             if isinstance(rule.get("NetworkPolicy"), dict):
                 action = rule["NetworkPolicy"].get("Action", "N/A")[:7]
 
-            # Try to get source network
             source = "Any"
             if isinstance(rule.get("NetworkPolicy"), dict):
                 source_nets = rule["NetworkPolicy"].get("SourceNetworks", {})
@@ -167,133 +152,115 @@ def list_rules(fw: SophosFirewall, limit: int = 10) -> list:
             print(f"... and {len(rules) - limit} more rules")
 
         return rules
-    except (ConnectionError, ValueError, RuntimeError) as e:
-        print(f"❌ Failed to list rules: {e}")
+    except (ConnectionError, KeyError, OSError, RuntimeError, ValueError) as exc:
+        print(f"❌ Failed to list rules: {exc}")
         return []
 
 
-def move_rule(fw: SophosFirewall, rule_name: str, position: str, after_rule: str = None) -> bool: # type: ignore
+def move_rule(
+    firewall: SophosFirewall, rule_name: str, position: str, after_rule: Optional[str] = None
+) -> bool:
     """Move a firewall rule to a new position."""
     try:
-        update_data = {
+        update_data: dict[str, Any] = {
             "Name": rule_name,
             "Position": position,
         }
 
         if after_rule:
-            update_data["After"] = {"Name": after_rule} # type: ignore
+            update_data["After"] = {"Name": after_rule}
 
-        fw.update("FirewallRule", update_data)
+        firewall.update("FirewallRule", update_data)
         print(f"✅ Moved rule '{rule_name}' to position '{position}'")
         return True
-    except (ConnectionError, ValueError, RuntimeError) as e:
-        print(f"❌ Failed to move rule '{rule_name}': {e}")
+    except (ConnectionError, KeyError, OSError, RuntimeError, ValueError) as exc:
+        print(f"❌ Failed to move rule '{rule_name}': {exc}")
         return False
 
 
-def delete_rule(fw: SophosFirewall, rule_name: str) -> bool:
+def delete_rule(firewall: SophosFirewall, rule_name: str) -> bool:
     """Delete a firewall rule."""
     try:
-        fw.delete("FirewallRule", entity_name=rule_name)
+        firewall.delete("FirewallRule", entity_name=rule_name)
         print(f"✅ Deleted rule: {rule_name}")
         return True
-    except (ConnectionError, ValueError, RuntimeError) as e:
-        print(f"❌ Failed to delete rule '{rule_name}': {e}")
+    except (ConnectionError, KeyError, OSError, RuntimeError, ValueError) as exc:
+        print(f"❌ Failed to delete rule '{rule_name}': {exc}")
         return False
 
 
 def main() -> int:
     """Main example demonstrating firewall rule management."""
-    # Get config path relative to this script
-    script_dir = Path(__file__).parent
-    config_path = str(script_dir / "../../.credentials/config.ini")
+    config = "../../.credentials/config.ini"
 
     print("🔥 Sophos Firewall - Firewall Rules Management Example")
     print("=" * 70)
 
     try:
-        # Load configuration
-        print("\n1️⃣  LOADING CONFIGURATION")
+        print("\n1️⃣  CONNECTING TO FIREWALL")
         print("=" * 70)
-        config = load_config(config_path)
-        print(f"✅ Loaded config for firewall: {config['firewall_ip']}")
+        with SophosFirewall(config_path=config, config_section="Firewall") as firewall:
+            firewall.read("Login")
+            print("✅ Connected to firewall")
 
-        # Connect to firewall
-        print("\n2️⃣  CONNECTING TO FIREWALL")
-        print("=" * 70)
-        fw = SophosFirewall(
-            user_name=config["user_name"],
-            password=config["password"],
-            firewall_ip=config["firewall_ip"],
-            port=config["port"],
-            certificate_verify=config["certificate_verify"],
-            timeout=config["timeout"],
-        )
-        fw.read("Login")
-        print("✅ Connected to firewall")
-
-        # List existing rules
-        print("\n3️⃣  LISTING EXISTING FIREWALL RULES")
-        print("=" * 70)
-        list_rules(fw, limit=5)
-
-        # Create test rules
-        print("\n4️⃣  CREATING TEST FIREWALL RULES")
-        print("=" * 70)
-
-        created_rules = []
-
-        # Create allow rule
-        if create_allow_rule(fw, "TEST_Allow_HTTPS", "192.168.10.0/24", "192.168.10.0/24", "HTTPS"):
-            created_rules.append("TEST_Allow_HTTPS")
-
-        # Create another allow rule
-        if create_allow_rule(fw, "TEST_Allow_HTTP", "192.168.30.0/24", "192.168.30.0/24", "HTTP"):
-            created_rules.append("TEST_Allow_HTTP")
-
-        # Create deny rule
-        if create_deny_rule(fw, "TEST_Deny_SSH"):
-            created_rules.append("TEST_Deny_SSH")
-
-        # Create DNAT rule
-        if create_dnat_rule(fw, "TEST_DNAT_RDP", "192.168.122.0/24", "#Port2:1"):
-            created_rules.append("TEST_DNAT_RDP")
-
-        print(f"\n🔥 Created {len(created_rules)} test rules: {', '.join(created_rules)}")
-
-        # Move rules
-        if len(created_rules) >= 2:
-            print("\n5️⃣  MOVING FIREWALL RULES")
+            # List existing rules
+            print("\n2️⃣  LISTING EXISTING FIREWALL RULES")
             print("=" * 70)
-            print(f"Will move '{created_rules[1]}' to position 'After' '{created_rules[0]}'")
-            input("Press Enter to proceed with move...")
+            list_rules(firewall, limit=5)
 
-            move_rule(fw, created_rules[1], "After", created_rules[0])
+            # Create test rules
+            print("\n3️⃣  CREATING TEST FIREWALL RULES")
+            print("=" * 70)
 
-            print("\n✅ Move operation completed!")
-            input("Press Enter to list rules and see the change...")
+            created_rules = []
 
-        # List rules again
-        print("\n6️⃣  LISTING RULES AFTER CHANGES")
-        print("=" * 70)
-        list_rules(fw, limit=5)
+            if create_allow_rule(firewall, "TEST_Allow_HTTPS", "192.168.10.0/24", "192.168.10.0/24", "HTTPS"):
+                created_rules.append("TEST_Allow_HTTPS")
 
-        # Cleanup
-        print("\n7️⃣  CLEANUP - DELETING TEST RULES")
-        print("=" * 70)
+            if create_allow_rule(firewall, "TEST_Allow_HTTP", "192.168.30.0/24", "192.168.30.0/24", "HTTP"):
+                created_rules.append("TEST_Allow_HTTP")
 
-        cleanup = input("Delete created test rules? (y/n): ").lower().strip()
-        if cleanup == "y":
-            for rule_name in created_rules:
-                delete_rule(fw, rule_name)
-            print(f"✅ Deleted {len(created_rules)} test rules")
-        else:
-            print(f"⏭️  Keeping test rules: {', '.join(created_rules)}")
+            if create_deny_rule(firewall, "TEST_Deny_SSH"):
+                created_rules.append("TEST_Deny_SSH")
+
+            if create_dnat_rule(firewall, "TEST_DNAT_RDP", "192.168.122.0/24", "#Port2:1"):
+                created_rules.append("TEST_DNAT_RDP")
+
+            print(f"\n🔥 Created {len(created_rules)} test rules: {', '.join(created_rules)}")
+
+            # Move rules
+            if len(created_rules) >= 2:
+                print("\n4️⃣  MOVING FIREWALL RULES")
+                print("=" * 70)
+                print(f"Will move '{created_rules[1]}' to position 'After' '{created_rules[0]}'")
+                input("Press Enter to proceed with move...")
+
+                move_rule(firewall, created_rules[1], "After", created_rules[0])
+
+                print("\n✅ Move operation completed!")
+                input("Press Enter to list rules and see the change...")
+
+            # List rules again
+            print("\n5️⃣  LISTING RULES AFTER CHANGES")
+            print("=" * 70)
+            list_rules(firewall, limit=5)
+
+            # Cleanup
+            print("\n6️⃣  CLEANUP - DELETING TEST RULES")
+            print("=" * 70)
+
+            cleanup = input("Delete created test rules? (y/n): ").lower().strip()
+            if cleanup == "y":
+                for rule_name in created_rules:
+                    delete_rule(firewall, rule_name)
+                print(f"✅ Deleted {len(created_rules)} test rules")
+            else:
+                print(f"⏭️  Keeping test rules: {', '.join(created_rules)}")
 
         print("\n✅ Firewall rules example completed!")
         return 0
-    except (ConnectionError, ValueError, FileNotFoundError, RuntimeError) as e:
-        print(f"\n❌ Error: {e}")
+    except (ConnectionError, KeyError, OSError, RuntimeError, ValueError) as exc:
+        print(f"\n❌ Error: {exc}")
         return 1
 
 
